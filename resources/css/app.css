@@ -291,5 +291,99 @@ html {
             radial-gradient(60% 50% at 100% 0%, rgb(120 90 40 / 18%), transparent 70%),
             radial-gradient(50% 40% at 0% 100%, rgb(40 70 140 / 25%), transparent 70%);
     }
+
+    /* ===== Utilitários de UI (admin e formulários) ===== */
+
+    .card {
+        @apply rounded-2xl border border-neutral-200 bg-white;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-neutral-700;
+    }
+
+    .input {
+        @apply w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30;
+    }
+
+    .input-busca {
+        @apply rounded-xl border border-neutral-300 bg-white py-2.5 pl-9 pr-4 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30;
+    }
+
+    .btn-primario {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-60;
+    }
+
+    .btn-contorno {
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-neutral-300 px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50;
+    }
+
+    .btn-icone {
+        @apply cursor-pointer rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-primary-600;
+    }
+
+    .btn-icone-perigo {
+        @apply cursor-pointer rounded-lg p-2 text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-600;
+    }
+
+    .btn-mini-perigo {
+        @apply cursor-pointer rounded-lg bg-red-500 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-red-600;
+    }
+
+    .btn-mini-neutro {
+        @apply cursor-pointer rounded-lg bg-neutral-200 px-2.5 py-1 text-xs font-semibold text-neutral-600 transition-colors hover:bg-neutral-300;
+    }
+
+    .link-secundario {
+        @apply inline-flex items-center gap-1.5 text-sm text-neutral-500 transition-colors hover:text-primary-600;
+    }
+
+    .btn-adicionar {
+        @apply inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:border-primary-400 hover:text-primary-600;
+    }
+
+    .chip {
+        @apply cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition;
+    }
+
+    .chip-ativo {
+        @apply border-primary-600 bg-primary-50 font-medium text-primary-700;
+    }
+
+    .chip-inativo {
+        @apply border-neutral-300 text-neutral-600 transition-colors hover:border-primary-400;
+    }
+
+    .badge {
+        @apply rounded-full px-2.5 py-0.5 text-xs font-medium;
+    }
+
+    .tabela-cabecalho {
+        @apply border-b border-neutral-200 bg-neutral-50 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500;
+    }
+
+    .tabela-vazia {
+        @apply px-4 py-10 text-center text-neutral-400;
+    }
+
+    .paginacao-link {
+        @apply flex items-center rounded-lg px-3 py-1.5 text-sm text-neutral-600 transition-colors hover:bg-neutral-200;
+    }
+
+    .paginacao-ativo {
+        @apply flex items-center rounded-lg bg-primary-600 px-3 py-1.5 text-sm text-white;
+    }
+
+    .paginacao-off {
+        @apply flex items-center rounded-lg px-3 py-1.5 text-sm text-neutral-300;
+    }
+
+    .nav-link {
+        @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900;
+    }
+
+    .nav-link-ativo {
+        @apply flex items-center gap-3 rounded-lg bg-primary-50 px-3 py-2 text-sm font-medium text-primary-700 transition-colors;
+    }
 }
 

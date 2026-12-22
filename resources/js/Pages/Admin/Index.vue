@@ -14,7 +14,7 @@ defineOptions({ layout: AdminLayout });
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Link
                 href="/admin/produtos"
-                class="flex items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-5 transition hover:border-primary-300 hover:shadow-sm"
+                class="card flex items-center gap-4 p-5 transition hover:border-primary-300 hover:shadow-sm"
             >
                 <div class="flex size-11 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
                     <Package :size="22" aria-hidden="true" />

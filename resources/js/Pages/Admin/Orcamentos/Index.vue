@@ -63,7 +63,7 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                     v-model="busca"
                     type="search"
                     placeholder="Buscar por nome, WhatsApp ou e-mail..."
-                    class="w-64 rounded-xl border border-neutral-300 bg-white py-2.5 pl-9 pr-4 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30"
+                    class="input-busca w-64"
                 >
             </div>
         </div>
@@ -83,10 +83,10 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
             </button>
         </div>
 
-        <div class="mt-4 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        <div class="card mt-4 overflow-hidden">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="border-b border-neutral-200 bg-neutral-50 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                    <tr class="tabela-cabecalho">
                         <th class="px-4 py-3">Cliente</th>
                         <th class="px-4 py-3">WhatsApp</th>
                         <th class="px-4 py-3">Itens</th>
@@ -105,7 +105,7 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                         <td class="px-4 py-3 text-neutral-600">{{ orcamento.itens_count }}</td>
                         <td class="px-4 py-3">
                             <span
-                                class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                                class="badge"
                                 :class="coresStatus[orcamento.status] ?? 'bg-neutral-100 text-neutral-500'"
                             >
                                 {{ statusOpcoes[orcamento.status] ?? orcamento.status }}
@@ -116,7 +116,7 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                             <div class="flex items-center justify-end gap-2">
                                 <a
                                     :href="`/admin/orcamentos/${orcamento.id}`"
-                                    class="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-primary-600"
+                                    class="btn-icone"
                                     title="Ver detalhes"
                                 >
                                     <Eye :size="17" aria-hidden="true" />
@@ -126,7 +126,7 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                         </td>
                     </tr>
                     <tr v-if="!orcamentos.data.length">
-                        <td colspan="6" class="px-4 py-10 text-center text-neutral-400">Nenhum orçamento encontrado.</td>
+                        <td colspan="6" class="tabela-vazia">Nenhum orçamento encontrado.</td>
                     </tr>
                 </tbody>
             </table>
@@ -137,14 +137,13 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                 <a
                     v-if="link.url"
                     :href="link.url"
-                    class="flex items-center rounded-lg px-3 py-1.5 text-sm"
-                    :class="link.active ? 'bg-primary-600 text-white' : 'text-neutral-600 transition-colors hover:bg-neutral-200'"
+                    :class="link.active ? 'paginacao-ativo' : 'paginacao-link'"
                 >
                     <ChevronLeft v-if="i === 0" :size="16" aria-hidden="true" />
                     <ChevronRight v-else-if="i === orcamentos.links.length - 1" :size="16" aria-hidden="true" />
                     <span v-else v-html="link.label" />
                 </a>
-                <span v-else class="flex items-center rounded-lg px-3 py-1.5 text-sm text-neutral-300">
+                <span v-else class="paginacao-off">
                     <ChevronLeft v-if="i === 0" :size="16" aria-hidden="true" />
                     <ChevronRight v-else-if="i === orcamentos.links.length - 1" :size="16" aria-hidden="true" />
                     <span v-else v-html="link.label" />

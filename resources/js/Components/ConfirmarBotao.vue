@@ -38,7 +38,7 @@ onBeforeUnmount(() => clearTimeout(timeoutConfirmacao));
     <div class="relative shrink-0">
         <button
             type="button"
-            class="cursor-pointer rounded-lg p-2 text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-600"
+            class="btn-icone-perigo"
             title="Remover"
             @click="pedirExclusao"
         >
@@ -53,14 +53,14 @@ onBeforeUnmount(() => clearTimeout(timeoutConfirmacao));
                 <span class="text-xs font-medium text-neutral-700">{{ texto }}</span>
                 <button
                     type="button"
-                    class="cursor-pointer rounded-lg bg-red-500 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-red-600"
+                    class="btn-mini-perigo"
                     @click="confirmar"
                 >
                     Sim
                 </button>
                 <button
                     type="button"
-                    class="cursor-pointer rounded-lg bg-neutral-200 px-2.5 py-1 text-xs font-semibold text-neutral-600 transition-colors hover:bg-neutral-300"
+                    class="btn-mini-neutro"
                     @click="cancelar"
                 >
                     Não

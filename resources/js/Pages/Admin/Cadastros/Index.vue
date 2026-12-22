@@ -43,12 +43,12 @@ watch(busca, (valor) => {
                         v-model="busca"
                         type="search"
                         :placeholder="`Buscar ${singular}...`"
-                        class="w-56 rounded-xl border border-neutral-300 bg-white py-2.5 pl-9 pr-4 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30"
+                        class="input-busca w-56"
                     >
                 </div>
                 <Link
                     :href="`${base}/novo`"
-                    class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                    class="btn-primario"
                 >
                     <Plus :size="18" aria-hidden="true" />
                     Novo {{ singular }}
@@ -56,10 +56,10 @@ watch(busca, (valor) => {
             </div>
         </div>
 
-        <div class="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        <div class="card mt-6 overflow-hidden">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="border-b border-neutral-200 bg-neutral-50 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                    <tr class="tabela-cabecalho">
                         <th class="px-4 py-3">Nome</th>
                         <th class="px-4 py-3">Ordem</th>
                         <th class="px-4 py-3">Status</th>
@@ -75,7 +75,7 @@ watch(busca, (valor) => {
                         <td class="px-4 py-3 text-neutral-600">{{ item.ordem }}</td>
                         <td class="px-4 py-3">
                             <span
-                                class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                                class="badge"
                                 :class="item.ativo ? 'bg-emerald-50 text-emerald-700' : 'bg-neutral-100 text-neutral-500'"
                             >
                                 {{ item.ativo ? 'Ativo' : 'Inativo' }}
@@ -85,7 +85,7 @@ watch(busca, (valor) => {
                             <div class="flex items-center justify-end gap-2">
                                 <Link
                                     :href="`${base}/${item.id}/editar`"
-                                    class="rounded-lg p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-primary-600"
+                                    class="btn-icone"
                                     title="Editar"
                                 >
                                     <Pencil :size="17" aria-hidden="true" />
@@ -95,7 +95,7 @@ watch(busca, (valor) => {
                         </td>
                     </tr>
                     <tr v-if="!itens.length">
-                        <td colspan="4" class="px-4 py-10 text-center text-neutral-400">Nenhum {{ singular }} cadastrado.</td>
+                        <td colspan="4" class="tabela-vazia">Nenhum {{ singular }} cadastrado.</td>
                     </tr>
                 </tbody>
             </table>

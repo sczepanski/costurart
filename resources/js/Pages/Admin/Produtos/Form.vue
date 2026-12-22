@@ -34,8 +34,8 @@ const form = useForm({
     detalhes: props.produto?.detalhes ?? [],
 });
 
-const inputClass = 'w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30';
-const labelClass = 'mb-1.5 block text-sm font-medium text-neutral-700';
+const inputClass = 'input';
+const labelClass = 'label';
 const erro = (campo) => form.errors[campo] ? { 'aria-invalid': 'true' } : {};
 
 const alternarTecido = (id) => {
@@ -72,7 +72,7 @@ const submit = () => {
 
 <template>
     <div class="mx-auto max-w-4xl">
-        <Link href="/admin/produtos" class="inline-flex items-center gap-1.5 text-sm text-neutral-500 transition-colors hover:text-primary-600">
+        <Link href="/admin/produtos" class="link-secundario">
             <ArrowLeft :size="16" aria-hidden="true" /> Voltar para produtos
         </Link>
 
@@ -82,7 +82,7 @@ const submit = () => {
 
         <form class="mt-6 space-y-6" @submit.prevent="submit">
             <!-- Dados básicos -->
-            <section class="rounded-2xl border border-neutral-200 bg-white p-6">
+            <section class="card p-6">
                 <h2 class="text-base font-semibold text-neutral-800">Dados básicos</h2>
 
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
@@ -142,7 +142,7 @@ const submit = () => {
             </section>
 
             <!-- Textos -->
-            <section class="rounded-2xl border border-neutral-200 bg-white p-6">
+            <section class="card p-6">
                 <h2 class="text-base font-semibold text-neutral-800">Textos</h2>
 
                 <div class="mt-4 space-y-4">
@@ -158,7 +158,7 @@ const submit = () => {
             </section>
 
             <!-- Tecidos -->
-            <section class="rounded-2xl border border-neutral-200 bg-white p-6">
+            <section class="card p-6">
                 <h2 class="text-base font-semibold text-neutral-800">Tecido disponíveis</h2>
                 <p class="mt-1 text-xs text-neutral-400">Marque os tecidos que este modelo aceita. Usado no filtro do orçamento.</p>
 
@@ -166,10 +166,8 @@ const submit = () => {
                     <label
                         v-for="tecido in opcoes.tecidos"
                         :key="tecido.id"
-                        class="cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition"
-                        :class="form.tecidos.includes(tecido.id)
-                            ? 'border-primary-600 bg-primary-50 font-medium text-primary-700'
-                            : 'border-neutral-300 text-neutral-600 transition-colors hover:border-primary-400'"
+                        class="chip"
+                        :class="form.tecidos.includes(tecido.id) ? 'chip-ativo' : 'chip-inativo'"
                     >
                         <input
                             type="checkbox"
@@ -183,13 +181,13 @@ const submit = () => {
             </section>
 
             <!-- Imagens -->
-            <section class="rounded-2xl border border-neutral-200 bg-white p-6">
+            <section class="card p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-base font-semibold text-neutral-800">Imagens</h2>
                         <p class="mt-1 text-xs text-neutral-400">Envie o arquivo ou informe o caminho público (ex.: /images/modelos/prega.jpg)</p>
                     </div>
-                    <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:border-primary-400 hover:text-primary-600" @click="adicionar('imagens', ['caminho', 'alt', 'ordem', 'arquivo', 'preview'])">
+                    <button type="button" class="btn-adicionar" @click="adicionar('imagens', ['caminho', 'alt', 'ordem', 'arquivo', 'preview'])">
                         <Plus :size="15" aria-hidden="true" /> Adicionar
                     </button>
                 </div>
@@ -220,10 +218,10 @@ const submit = () => {
 
             <!-- Destaques e Ambientes -->
             <section class="grid gap-6 lg:grid-cols-2">
-                <div class="rounded-2xl border border-neutral-200 bg-white p-6">
+                <div class="card p-6">
                     <div class="flex items-center justify-between">
                         <h2 class="text-base font-semibold text-neutral-800">Diferenciais</h2>
-                        <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:border-primary-400 hover:text-primary-600" @click="adicionar('destaques', ['rotulo', 'icone', 'ordem'])">
+                        <button type="button" class="btn-adicionar" @click="adicionar('destaques', ['rotulo', 'icone', 'ordem'])">
                             <Plus :size="15" aria-hidden="true" /> Adicionar
                         </button>
                     </div>
@@ -243,10 +241,10 @@ const submit = () => {
                     </div>
                 </div>
 
-                <div class="rounded-2xl border border-neutral-200 bg-white p-6">
+                <div class="card p-6">
                     <div class="flex items-center justify-between">
                         <h2 class="text-base font-semibold text-neutral-800">Ambientes</h2>
-                        <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:border-primary-400 hover:text-primary-600" @click="adicionar('ambientes', ['rotulo', 'icone', 'ordem'])">
+                        <button type="button" class="btn-adicionar" @click="adicionar('ambientes', ['rotulo', 'icone', 'ordem'])">
                             <Plus :size="15" aria-hidden="true" /> Adicionar
                         </button>
                     </div>
@@ -268,13 +266,13 @@ const submit = () => {
             </section>
 
             <!-- Detalhes (acessórios) -->
-            <section class="rounded-2xl border border-neutral-200 bg-white p-6">
+            <section class="card p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-base font-semibold text-neutral-800">Detalhes</h2>
                         <p class="mt-1 text-xs text-neutral-400">Itens de lista (usado principalmente em acessórios)</p>
                     </div>
-                    <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:border-primary-400 hover:text-primary-600" @click="adicionar('detalhes', ['texto', 'ordem'])">
+                    <button type="button" class="btn-adicionar" @click="adicionar('detalhes', ['texto', 'ordem'])">
                         <Plus :size="15" aria-hidden="true" /> Adicionar
                     </button>
                 </div>
@@ -282,7 +280,7 @@ const submit = () => {
                 <div class="mt-4 space-y-3">
                     <div v-for="(d, i) in form.detalhes" :key="i" class="flex items-center gap-2">
                         <input v-model="d.texto" type="text" :class="[inputClass, 'min-w-0 flex-1']" placeholder="Texto (obrigatório)">
-                        <input v-model.number="d.ordem" type="number" min="0" class="w-24 shrink-0 rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30" placeholder="Ordem">
+                        <input v-model.number="d.ordem" type="number" min="0" class="input w-24 shrink-0 px-3" placeholder="Ordem">
                         <ConfirmarBotao :texto="`Excluir detalhe ${i + 1}?`" @confirmar="remover('detalhes', i)" />
                     </div>
                     <p v-if="!form.detalhes.length" class="text-sm text-neutral-400">Nenhum detalhe.</p>
@@ -291,13 +289,13 @@ const submit = () => {
 
             <!-- Ações -->
             <div class="flex items-center justify-end gap-3">
-                <Link href="/admin/produtos" class="rounded-xl border border-neutral-300 px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50">
+                <Link href="/admin/produtos" class="btn-contorno">
                     Cancelar
                 </Link>
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="cursor-pointer rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 disabled:opacity-60"
+                    class="btn-primario px-6"
                 >
                     {{ editando ? 'Salvar alterações' : 'Criar produto' }}
                 </button>

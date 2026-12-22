@@ -46,15 +46,15 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                     v-model="busca"
                     type="search"
                     placeholder="Buscar por nome, WhatsApp, e-mail ou texto..."
-                    class="w-72 rounded-xl border border-neutral-300 bg-white py-2.5 pl-9 pr-4 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30"
+                    class="input-busca w-72"
                 >
             </div>
         </div>
 
-        <div class="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        <div class="card mt-6 overflow-hidden">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="border-b border-neutral-200 bg-neutral-50 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                    <tr class="tabela-cabecalho">
                         <th class="px-4 py-3">Remetente</th>
                         <th class="px-4 py-3">WhatsApp</th>
                         <th class="px-4 py-3">Mensagem</th>
@@ -81,7 +81,8 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                                 <div class="flex items-center justify-end gap-1">
                                     <button
                                         type="button"
-                                        class="cursor-pointer rounded-lg p-2 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
+                                        class="btn-icone"
+                                        :class="{ 'text-neutral-600': expandida === mensagem.id }"
                                         :title="expandida === mensagem.id ? 'Recolher' : 'Expandir'"
                                         @click="toggle(mensagem.id)"
                                     >
@@ -103,7 +104,7 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                         </tr>
                     </template>
                     <tr v-if="!mensagens.data.length">
-                        <td colspan="5" class="px-4 py-10 text-center text-neutral-400">Nenhuma mensagem recebida.</td>
+                        <td colspan="5" class="tabela-vazia">Nenhuma mensagem recebida.</td>
                     </tr>
                 </tbody>
             </table>
@@ -114,14 +115,13 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                 <a
                     v-if="link.url"
                     :href="link.url"
-                    class="flex items-center rounded-lg px-3 py-1.5 text-sm"
-                    :class="link.active ? 'bg-primary-600 text-white' : 'text-neutral-600 transition-colors hover:bg-neutral-200'"
+                    :class="link.active ? 'paginacao-ativo' : 'paginacao-link'"
                 >
                     <ChevronLeft v-if="i === 0" :size="16" aria-hidden="true" />
                     <ChevronRight v-else-if="i === mensagens.links.length - 1" :size="16" aria-hidden="true" />
                     <span v-else v-html="link.label" />
                 </a>
-                <span v-else class="flex items-center rounded-lg px-3 py-1.5 text-sm text-neutral-300">
+                <span v-else class="paginacao-off">
                     <ChevronLeft v-if="i === 0" :size="16" aria-hidden="true" />
                     <ChevronRight v-else-if="i === mensagens.links.length - 1" :size="16" aria-hidden="true" />
                     <span v-else v-html="link.label" />

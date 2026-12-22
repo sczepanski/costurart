@@ -47,7 +47,7 @@ const detalheItem = (item) => [
     <div>
         <a
             href="/admin/orcamentos"
-            class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 transition-colors hover:text-primary-600"
+            class="link-secundario"
         >
             <ArrowLeft :size="16" aria-hidden="true" />
             Voltar para orçamentos
@@ -61,7 +61,7 @@ const detalheItem = (item) => [
             <div class="flex items-center gap-2">
                 <select
                     v-model="status"
-                    class="rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30"
+                    class="input"
                     :disabled="salvando"
                     @change="salvarStatus"
                 >
@@ -73,7 +73,7 @@ const detalheItem = (item) => [
 
         <div class="mt-6 grid gap-6 lg:grid-cols-3">
             <!-- Dados do cliente -->
-            <div class="rounded-2xl border border-neutral-200 bg-white p-6">
+            <div class="card p-6">
                 <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">Cliente</h2>
                 <dl class="mt-4 space-y-3 text-sm">
                     <div>
@@ -109,7 +109,7 @@ const detalheItem = (item) => [
             </div>
 
             <!-- Itens -->
-            <div class="overflow-hidden rounded-2xl border border-neutral-200 bg-white lg:col-span-2">
+            <div class="card overflow-hidden lg:col-span-2">
                 <div class="border-b border-neutral-200 bg-neutral-50 px-6 py-3">
                     <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
                         Itens ({{ orcamento.itens.length }})

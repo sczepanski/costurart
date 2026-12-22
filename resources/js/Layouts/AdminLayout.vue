@@ -70,10 +70,7 @@ const sair = () => router.post('/admin/logout');
                     v-for="item in nav"
                     :key="item.to"
                     :href="item.to"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-                    :class="ativo(item)
-                        ? 'bg-primary-50 text-primary-700'
-                        : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'"
+                    :class="ativo(item) ? 'nav-link-ativo' : 'nav-link'"
                 >
                     <component :is="item.icon" :size="18" aria-hidden="true" />
                     {{ item.label }}
@@ -84,10 +81,7 @@ const sair = () => router.post('/admin/logout');
                     v-for="item in cadastros"
                     :key="item.to"
                     :href="item.to"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-                    :class="ativo(item)
-                        ? 'bg-primary-50 text-primary-700'
-                        : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'"
+                    :class="ativo(item) ? 'nav-link-ativo' : 'nav-link'"
                 >
                     <component :is="item.icon" :size="18" aria-hidden="true" />
                     {{ item.label }}
@@ -98,10 +92,7 @@ const sair = () => router.post('/admin/logout');
                     v-for="item in atendimento"
                     :key="item.to"
                     :href="item.to"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
-                    :class="ativo(item)
-                        ? 'bg-primary-50 text-primary-700'
-                        : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'"
+                    :class="ativo(item) ? 'nav-link-ativo' : 'nav-link'"
                 >
                     <component :is="item.icon" :size="18" aria-hidden="true" />
                     {{ item.label }}

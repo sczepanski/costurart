@@ -35,8 +35,8 @@ const form = useForm(
     Object.fromEntries(props.campos.map((c) => [c.name, valorInicial(c)])),
 );
 
-const inputClass = 'w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30';
-const labelClass = 'mb-1.5 block text-sm font-medium text-neutral-700';
+const inputClass = 'input';
+const labelClass = 'label';
 
 const alternarOpcao = (campo, id) => {
     const i = form[campo.name].indexOf(id);
@@ -53,7 +53,7 @@ const submit = () => {
 
 <template>
     <div class="mx-auto max-w-2xl">
-        <Link :href="base" class="inline-flex items-center gap-1.5 text-sm text-neutral-500 transition-colors hover:text-primary-600">
+        <Link :href="base" class="link-secundario">
             <ArrowLeft :size="16" aria-hidden="true" /> Voltar para {{ titulo.toLowerCase() }}
         </Link>
 
@@ -61,7 +61,7 @@ const submit = () => {
             {{ editando ? `Editar ${singular}: ${item.nome}` : `${genero === 'f' ? 'Nova' : 'Novo'} ${singular}` }}
         </h1>
 
-        <form class="mt-6 rounded-2xl border border-neutral-200 bg-white p-6" @submit.prevent="submit">
+        <form class="card mt-6 p-6" @submit.prevent="submit">
             <div class="grid gap-4 sm:grid-cols-2">
                 <div
                     v-for="campo in campos"
@@ -104,10 +104,8 @@ const submit = () => {
                         <label
                             v-for="opcao in opcoes[campo.opcoes] ?? []"
                             :key="opcao.id"
-                            class="cursor-pointer rounded-full border px-3.5 py-1.5 text-sm transition"
-                            :class="form[campo.name].includes(opcao.id)
-                                ? 'border-primary-600 bg-primary-50 font-medium text-primary-700'
-                                : 'border-neutral-300 text-neutral-600 transition-colors hover:border-primary-400'"
+                            class="chip"
+                            :class="form[campo.name].includes(opcao.id) ? 'chip-ativo' : 'chip-inativo'"
                         >
                             <input
                                 type="checkbox"
@@ -136,13 +134,13 @@ const submit = () => {
             </div>
 
             <div class="mt-6 flex items-center justify-end gap-3">
-                <Link :href="base" class="rounded-xl border border-neutral-300 px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50">
+                <Link :href="base" class="btn-contorno">
                     Cancelar
                 </Link>
                 <button
                     type="submit"
                     :disabled="form.processing"
-                    class="cursor-pointer rounded-xl bg-primary-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-60"
+                    class="btn-primario px-6"
                 >
                     {{ editando ? 'Salvar alterações' : `Criar ${singular}` }}
                 </button>
