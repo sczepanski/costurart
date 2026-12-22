@@ -88,9 +88,17 @@ const links = [
         <!-- Faixa inferior -->
         <div class="border-t border-white/10">
             <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
-                <p>
-                    © {{ anoAtual }} Costurart. Todos os direitos reservados.
-                </p>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <p>
+                        © {{ anoAtual }} Costurart. Todos os direitos reservados.
+                    </p>
+                    <Link
+                        href="/politica-de-privacidade"
+                        class="transition-colors duration-200 hover:text-neutral-300"
+                    >
+                        Política de privacidade
+                    </Link>
+                </div>
 
                 <p>Feito com cuidado para o seu ambiente.</p>
             </div>

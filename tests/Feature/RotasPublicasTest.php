@@ -31,6 +31,11 @@ class RotasPublicasTest extends TestCase
         $this->get('/contato')->assertOk();
     }
 
+    public function test_politica_de_privacidade_responde_com_sucesso(): void
+    {
+        $this->get('/politica-de-privacidade')->assertOk();
+    }
+
     public function test_robots_txt_responde_com_sucesso(): void
     {
         $this->get('/robots.txt')
