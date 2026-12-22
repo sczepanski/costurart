@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
                     :key="category"
                     type="button"
                     rounded
-                    :variant="activeCategory === category ? 'solid' : 'outline'"
+                    :variant="activeCategory === category ? 'solid' : 'glass'"
                     :aria-pressed="activeCategory === category"
                     class="px-5 py-2 text-sm font-medium text-white"
                     @click="activeCategory = category"

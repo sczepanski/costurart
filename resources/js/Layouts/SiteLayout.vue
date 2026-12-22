@@ -1,19 +1,22 @@
 <script setup>
 import SiteFooter from './SiteFooter.vue';
 import BaseButton from "../Components/BaseButton.vue";
-import {MoveUpRight} from "lucide-vue-next";
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
+import { useContact } from '../composables/useContact.js'
 
 const aberto = ref(false)
 const page = usePage()
+const { whatsappUrl } = useContact()
 
-const links = [
+const links = computed(() => [
     { label: 'Início', to: '/' },
+    { label: 'Produtos', to: '/produtos' },
     { label: 'Cortinas', to: '/cortinas' },
     { label: 'Persianas', to: '/persianas' },
-    { label: 'Contato', to: '/#contato', ancora: true },
-]
+    { label: 'Acessórios', to: '/acessorios' },
+    { label: 'Contato', to: whatsappUrl() ?? '#', ancora: true, externo: true },
+])
 
 const estaAtivo = (link) => {
     if (link.ancora) return false
@@ -25,12 +28,12 @@ const estaAtivo = (link) => {
 
 
 <template>
-    <div class="min-h-screen bg-white text-gray-900">
+    <div class="min-h-screen bg-white text-neutral-900">
         <header class="sticky top-0 z-50 glass bg-white/80">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
                 <Link
                     href="/"
-                    class="flex items-center gap-1.5 text-xl font-semibold tracking-tight text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
+                    class="flex items-center gap-1.5 text-xl font-semibold tracking-tight text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
                 >
                     <span class="text-sm text-primary-600" aria-hidden="true">✦</span>
                     Costurart
@@ -42,9 +45,11 @@ const estaAtivo = (link) => {
                         v-for="link in links"
                         :key="link.to"
                         :href="link.to"
+                        :target="link.externo ? '_blank' : undefined"
+                        :rel="link.externo ? 'noopener noreferrer' : undefined"
                         :aria-current="estaAtivo(link) ? 'page' : undefined"
                         class="group relative py-1 font-medium transition-colors hover:text-primary-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
-                        :class="estaAtivo(link) ? 'text-primary-600' : 'text-gray-700'"
+                        :class="estaAtivo(link) ? 'text-primary-600' : 'text-neutral-700'"
                     >
                         {{ link.label }}
                         <span
@@ -54,14 +59,14 @@ const estaAtivo = (link) => {
                         />
                     </component>
 
-                    <BaseButton href="https://wa.me/55SEUNUMERO" variant="solid" size="sm" rounded>
+                    <BaseButton :href="whatsappUrl()" variant="solid" size="sm" rounded>
                         Solicite um orçamento
                     </BaseButton>
                 </nav>
 
                 <button
                     type="button"
-                    class="flex h-10 w-10 items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-primary-600/10 hover:text-primary-600 md:hidden"
+                    class="flex h-10 w-10 items-center justify-center rounded-lg text-neutral-700 transition-colors hover:bg-primary-600/10 hover:text-primary-600 md:hidden"
                     :aria-expanded="aberto"
                     aria-controls="menu-mobile"
                     aria-label="Abrir menu"
@@ -86,16 +91,18 @@ const estaAtivo = (link) => {
                         v-for="link in links"
                         :key="link.to"
                         :href="link.to"
+                        :target="link.externo ? '_blank' : undefined"
+                        :rel="link.externo ? 'noopener noreferrer' : undefined"
                         :aria-current="estaAtivo(link) ? 'page' : undefined"
                         class="rounded-lg px-3 py-3 text-base font-medium transition-colors hover:bg-primary-600/10 hover:text-primary-600"
-                        :class="estaAtivo(link) ? 'bg-primary-600/10 text-primary-600' : 'text-gray-700'"
+                        :class="estaAtivo(link) ? 'bg-primary-600/10 text-primary-600' : 'text-neutral-700'"
                         @click="aberto = false"
                     >
                         {{ link.label }}
                     </component>
                 </div>
 
-                <BaseButton href="https://wa.me/55SEUNUMERO" variant="solid" rounded class="w-full">
+                <BaseButton :href="whatsappUrl()" variant="solid" rounded class="w-full">
                     Solicite um orçamento
                 </BaseButton>
             </nav>

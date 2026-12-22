@@ -1,13 +1,16 @@
-```vue
 <script setup>
+import { Link, usePage } from '@inertiajs/vue3';
+
 const anoAtual = new Date().getFullYear();
+const { contact } = usePage().props;
 
 const links = [
-    { label: 'Início', href: '#inicio' },
-    { label: 'Cortinas', href: '#cortinas' },
-    { label: 'Persianas', href: '#persianas' },
-    { label: 'Modelos', href: '#modelos' },
-    { label: 'Sobre nós', href: '#sobre' },
+    { label: 'Início', href: '/' },
+    { label: 'Produtos', href: '/produtos' },
+    { label: 'Cortinas', href: '/#cortinas' },
+    { label: 'Persianas', href: '/#persianas' },
+    { label: 'Modelos', href: '/#modelos' },
+    { label: 'Sobre nós', href: '/#sobre' },
 ];
 </script>
 
@@ -17,11 +20,11 @@ const links = [
 
             <!-- Identidade da loja -->
             <div>
-                <a href="#inicio" class="text-xl font-bold tracking-wide">
+                <Link href="/" class="text-xl font-bold tracking-wide">
                     Costurart
-                </a>
+                </Link>
 
-                <p class="mt-4 max-w-xs text-sm leading-6 text-gray-400">
+                <p class="mt-4 max-w-xs text-sm leading-6 text-neutral-400">
                     Cortinas, persianas e acessórios para transformar
                     ambientes com conforto, elegância e personalidade.
                 </p>
@@ -35,12 +38,12 @@ const links = [
 
                 <ul class="mt-4 space-y-3">
                     <li v-for="link in links" :key="link.href">
-                        <a
+                        <Link
                             :href="link.href"
-                            class="text-sm text-gray-400 transition-colors duration-200 hover:text-white"
+                            class="text-sm text-neutral-400 transition-colors duration-200 hover:text-white"
                         >
                             {{ link.label }}
-                        </a>
+                        </Link>
                     </li>
                 </ul>
             </div>
@@ -51,10 +54,10 @@ const links = [
                     Entre em contato
                 </h2>
 
-                <div class="mt-4 space-y-3 text-sm text-gray-400">
-                    <p>Telefone: (XX) XXXXX-XXXX</p>
-                    <p>E-mail: contato@exemplo.com</p>
-                    <p>Endereço da loja</p>
+                <div class="mt-4 space-y-3 text-sm text-neutral-400">
+                    <p v-if="contact?.phone">Telefone: {{ contact.phone }}</p>
+                    <p v-if="contact?.email">E-mail: {{ contact.email }}</p>
+                    <p v-if="contact?.address">{{ contact.address }}</p>
                 </div>
             </div>
 
@@ -64,14 +67,17 @@ const links = [
                     Atendimento
                 </h2>
 
-                <p class="mt-4 text-sm leading-6 text-gray-400">
+                <p class="mt-4 text-sm leading-6 text-neutral-400">
                     Entre em contato com nossa equipe e encontre
                     as melhores soluções para o seu ambiente.
                 </p>
 
                 <a
-                    href="#contato"
-                    class="mt-5 inline-flex items-center rounded-md border border-white/30 px-4 py-2 text-sm font-medium transition-colors duration-200 hover:bg-white hover:text-gray-950"
+                    v-if="contact?.whatsapp"
+                    :href="contact.whatsapp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-5 inline-flex items-center rounded-md border border-white/30 px-4 py-2 text-sm font-medium transition-colors duration-200 hover:bg-white hover:text-neutral-950"
                 >
                     Solicitar orçamento
                 </a>
@@ -80,7 +86,7 @@ const links = [
 
         <!-- Faixa inferior -->
         <div class="border-t border-white/10">
-            <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+            <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between">
                 <p>
                     © {{ anoAtual }} Costurart. Todos os direitos reservados.
                 </p>
@@ -90,4 +96,3 @@ const links = [
         </div>
     </footer>
 </template>
-```

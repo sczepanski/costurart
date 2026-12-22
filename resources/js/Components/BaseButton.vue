@@ -1,9 +1,16 @@
 <script setup>
-defineProps({
+import { computed } from 'vue';
+
+const props = defineProps({
     variant: {
         type: String,
         default: 'solid',
-        validator: (value) => ['solid', 'outline'].includes(value),
+        validator: (value) => ['solid', 'outline', 'glass'].includes(value),
+    },
+    color: {
+        type: String,
+        default: 'primary',
+        validator: (value) => ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'light', 'dark'].includes(value),
     },
     href: {
         type: String,
@@ -31,6 +38,16 @@ defineProps({
         default: false,
     },
 });
+
+const colorStyles = computed(() => {
+    if (props.variant !== 'solid') return {};
+    return {
+        '--button-color-600': `var(--color-${props.color}-600)`,
+        '--button-color-700': `var(--color-${props.color}-700)`,
+        '--button-color-900': `var(--color-${props.color}-900)`,
+        '--button-shadow-color': `var(--color-${props.color}-600)`,
+    };
+});
 </script>
 
 <template>
@@ -40,17 +57,21 @@ defineProps({
         :href="href"
         :target="external ? '_blank' : undefined"
         :rel="external ? 'noopener noreferrer' : undefined"
+        :style="colorStyles"
         :class="[
-        'inline-flex items-center justify-center gap-2 font-semibold text-white cursor-pointer',
-        'transition-[background-position,box-shadow,transform,filter,scale] duration-300 ease-out active:scale-95',
+        'inline-flex items-center justify-center gap-2 font-semibold cursor-pointer',
+        'transition-all duration-300 ease-out active:scale-95',
         variant === 'solid'
-            ? 'button-solid hover:brightness-125 shadow-lg shadow-primary-600/0 hover:shadow-lg hover:shadow-primary-600/30'
+            ? 'text-white button-solid hover:brightness-125 shadow-lg shadow-[var(--button-shadow-color)]/0 hover:shadow-lg hover:shadow-[var(--button-shadow-color)]/30'
+            : variant === 'glass'
+            ? 'text-white button-glass'
             : 'button-outline',
         {
             lg: 'px-6 py-3',
             sm: 'px-4 py-2 text-sm',
         }[size],
         rounded ? 'rounded-full' : 'rounded-xl',
+
     ]"
     >
         <slot/>
@@ -61,17 +82,20 @@ defineProps({
         v-else
         :type="type"
         :disabled="disabled"
+        :style="colorStyles"
         :class="[
-            'inline-flex items-center justify-center gap-2 font-semibold text-white cursor-pointer',
-            'transition-[background-position,box-shadow,transform,filter,scale] duration-300 ease-out active:scale-95',
+            'inline-flex items-center justify-center gap-2 font-semibold cursor-pointer',
+            'transition-all duration-300 ease-out active:scale-95',
             variant === 'solid'
-                ? 'button-solid hover:brightness-125 shadow-lg shadow-primary-600/0 hover:shadow-lg hover:shadow-primary-600/30'
+                ? 'text-white button-solid hover:brightness-125 shadow-lg shadow-[var(--button-shadow-color)]/0 hover:shadow-lg hover:shadow-[var(--button-shadow-color)]/30'
+                : variant === 'glass'
+                ? 'text-white button-glass'
                 : 'button-outline',
             {
                 lg: 'px-6 py-3',
                 sm: 'px-4 py-2 text-sm',
             }[size],
-            rounded ? 'rounded-full' : 'rounded-lg',
+            rounded ? 'rounded-full' : 'rounded-xl',
         ]"
     >
         <slot/>
