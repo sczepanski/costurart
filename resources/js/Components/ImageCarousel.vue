@@ -178,7 +178,7 @@ watch(() => [props.autoplay, props.images.length], startAutoplay);
                 <button
                     v-if="showDetailsButton"
                     type="button"
-                    class="absolute flex items-center gap-2 right-2 top-2 button-outline cursor-pointer rounded-full text-white px-3 py-1.5"
+                    class="dark-glass absolute flex items-center gap-2 right-2 top-2 cursor-pointer rounded-full text-white px-3 py-1.5 transition hover:scale-105"
                     @click="emit('details-click', image, index)"
                 >
                     <span class="text-sm md:text-xs">
@@ -201,7 +201,7 @@ watch(() => [props.autoplay, props.images.length], startAutoplay);
                     : 'opacity-0 md:group-hover:opacity-100'"
                 @click="goTo(active - 1)"
             >
-                <ChevronLeft :size="32" :stroke-width="2" class="button-outline cursor-pointer rounded-full p-1 text-white/80"/>
+                <ChevronLeft :size="32" :stroke-width="2" class="dark-glass cursor-pointer rounded-full p-1 text-white/80"/>
             </button>
 
             <button
@@ -214,7 +214,7 @@ watch(() => [props.autoplay, props.images.length], startAutoplay);
                     : 'opacity-0 md:group-hover:opacity-100'"
                 @click="goTo(active + 1)"
             >
-                <ChevronRight :size="32" :stroke-width="2" class="button-outline cursor-pointer rounded-full p-1 text-white/80"/>
+                <ChevronRight :size="32" :stroke-width="2" class="dark-glass cursor-pointer rounded-full p-1 text-white/80"/>
             </button>
         </template>
 

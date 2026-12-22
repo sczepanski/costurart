@@ -349,7 +349,7 @@ onBeforeUnmount(() => {
                     <button
                         type="button"
                         aria-label="Modelos anteriores"
-                        class="absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full button-outline text-white/80 transition cursor-pointer md:flex md:opacity-0 md:group-hover/carousel:opacity-100"
+                        class="dark-glass absolute left-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition cursor-pointer md:flex md:opacity-0 md:group-hover/carousel:opacity-100"
                         @click="go(activePage - 1)"
                     >
                         <ChevronLeft :size="24" />
@@ -358,7 +358,7 @@ onBeforeUnmount(() => {
                     <button
                         type="button"
                         aria-label="Próximos modelos"
-                        class="absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full button-outline text-white/80 transition cursor-pointer md:flex md:opacity-0 md:group-hover/carousel:opacity-100"
+                        class="dark-glass absolute right-3 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full text-white/80 transition cursor-pointer md:flex md:opacity-0 md:group-hover/carousel:opacity-100"
                         @click="go(activePage + 1)"
                     >
                         <ChevronRight :size="24" />
