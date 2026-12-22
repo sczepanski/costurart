@@ -1,29 +1,175 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import { Package } from 'lucide-vue-next';
+import { ArrowRight, ClipboardList, Mail, Package, Tags } from 'lucide-vue-next';
 import AdminLayout from '../../Layouts/AdminLayout.vue';
 
 defineOptions({ layout: AdminLayout });
+
+const props = defineProps({
+    resumo: { type: Object, required: true },
+    ultimosOrcamentos: { type: Array, default: () => [] },
+    ultimasMensagens: { type: Array, default: () => [] },
+    statusOpcoes: { type: Object, required: true },
+});
+
+const r = props.resumo;
+
+const cartoes = [
+    {
+        to: '/admin/produtos',
+        icon: Package,
+        titulo: 'Produtos',
+        valor: r.produtos,
+        unidade: 'cadastrado(s)',
+        chip: 'bg-primary-50 text-primary-600',
+        stats: [
+            { label: 'Ativos', valor: r.produtosAtivos, cor: 'text-emerald-600' },
+            { label: 'Inativos', valor: r.produtosInativos, cor: 'text-neutral-500' },
+        ],
+    },
+    {
+        to: '/admin/orcamentos',
+        icon: ClipboardList,
+        titulo: 'Orçamentos',
+        valor: r.orcamentos,
+        unidade: 'recebido(s)',
+        chip: 'bg-amber-50 text-amber-600',
+        stats: [
+            { label: 'Novos', valor: r.orcamentosNovos, cor: 'text-blue-600' },
+            { label: 'Em contato', valor: r.orcamentosEmContato, cor: 'text-amber-600' },
+            { label: 'Fechados', valor: r.orcamentosFechados, cor: 'text-emerald-600' },
+        ],
+    },
+    {
+        to: '/admin/mensagens',
+        icon: Mail,
+        titulo: 'Mensagens',
+        valor: r.mensagens,
+        unidade: 'recebida(s)',
+        chip: 'bg-cyan-50 text-cyan-600',
+        stats: [
+            { label: 'Últimos 7 dias', valor: r.mensagensSemana, cor: 'text-cyan-600' },
+        ],
+    },
+    {
+        to: '/admin/cadastros/categorias',
+        icon: Tags,
+        titulo: 'Cadastros',
+        valor: r.categorias + r.tecidos + r.cores + r.ambientes,
+        unidade: 'itens no total',
+        chip: 'bg-emerald-50 text-emerald-600',
+        stats: [
+            { label: 'Categorias', valor: r.categorias },
+            { label: 'Tecidos', valor: r.tecidos },
+            { label: 'Cores', valor: r.cores },
+            { label: 'Ambientes', valor: r.ambientes },
+        ],
+    },
+];
+
+const coresStatus = {
+    novo: 'bg-blue-50 text-blue-700',
+    em_contato: 'bg-amber-50 text-amber-700',
+    fechado: 'bg-emerald-50 text-emerald-700',
+    perdido: 'bg-red-50 text-red-700',
+};
+
+const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
+    day: '2-digit', month: '2-digit',
+    hour: '2-digit', minute: '2-digit',
+});
 </script>
 
 <template>
     <div>
         <h1 class="text-2xl font-semibold text-neutral-800">Dashboard</h1>
-        <p class="mt-1 text-sm text-neutral-500">Gerencie o conteúdo do site.</p>
+        <p class="mt-1 text-sm text-neutral-500">Visão geral do atendimento e do catálogo.</p>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Cards de resumo -->
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Link
-                href="/admin/produtos"
-                class="card flex items-center gap-4 p-5 transition hover:border-primary-300 hover:shadow-sm"
+                v-for="cartao in cartoes"
+                :key="cartao.to"
+                :href="cartao.to"
+                class="card group p-5 transition hover:border-primary-300 hover:shadow-md"
             >
-                <div class="flex size-11 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
-                    <Package :size="22" aria-hidden="true" />
+                <div class="flex items-start justify-between">
+                    <div class="flex size-11 items-center justify-center rounded-xl" :class="cartao.chip">
+                        <component :is="cartao.icon" :size="22" aria-hidden="true" />
+                    </div>
+                    <ArrowRight :size="18" class="text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-primary-500" aria-hidden="true" />
                 </div>
-                <div>
-                    <p class="font-semibold text-neutral-800">Produtos</p>
-                    <p class="text-sm text-neutral-500">Modelos, imagens e tecidos</p>
+
+                <p class="mt-4 text-3xl font-bold text-neutral-800">{{ cartao.valor }}</p>
+                <p class="text-sm font-medium text-neutral-500">{{ cartao.titulo }} · {{ cartao.unidade }}</p>
+
+                <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-100 pt-3">
+                    <span v-for="stat in cartao.stats" :key="stat.label" class="text-xs text-neutral-500">
+                        <strong :class="stat.cor ?? 'text-neutral-700'" class="font-semibold">{{ stat.valor }}</strong>
+                        {{ stat.label }}
+                    </span>
                 </div>
             </Link>
+        </div>
+
+        <!-- Atividade recente -->
+        <div class="mt-6 grid gap-6 lg:grid-cols-2">
+            <div class="card overflow-hidden">
+                <div class="flex items-center justify-between border-b border-neutral-100 px-5 py-3.5">
+                    <h2 class="text-sm font-semibold text-neutral-800">Últimos orçamentos</h2>
+                    <Link href="/admin/orcamentos" class="text-xs font-medium text-primary-600 transition-colors hover:text-primary-700">
+                        Ver todos
+                    </Link>
+                </div>
+                <ul class="divide-y divide-neutral-100">
+                    <li v-for="orcamento in ultimosOrcamentos" :key="orcamento.id">
+                        <Link
+                            :href="`/admin/orcamentos/${orcamento.id}`"
+                            class="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-neutral-50"
+                        >
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-neutral-800">{{ orcamento.nome }}</p>
+                                <p class="text-xs text-neutral-400">{{ formatarData(orcamento.created_at) }}</p>
+                            </div>
+                            <span
+                                class="badge shrink-0"
+                                :class="coresStatus[orcamento.status] ?? 'bg-neutral-100 text-neutral-500'"
+                            >
+                                {{ statusOpcoes[orcamento.status] ?? orcamento.status }}
+                            </span>
+                        </Link>
+                    </li>
+                    <li v-if="!ultimosOrcamentos.length" class="px-5 py-8 text-center text-sm text-neutral-400">
+                        Nenhum orçamento recebido ainda.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card overflow-hidden">
+                <div class="flex items-center justify-between border-b border-neutral-100 px-5 py-3.5">
+                    <h2 class="text-sm font-semibold text-neutral-800">Últimas mensagens</h2>
+                    <Link href="/admin/mensagens" class="text-xs font-medium text-primary-600 transition-colors hover:text-primary-700">
+                        Ver todas
+                    </Link>
+                </div>
+                <ul class="divide-y divide-neutral-100">
+                    <li v-for="mensagem in ultimasMensagens" :key="mensagem.id">
+                        <Link
+                            href="/admin/mensagens"
+                            class="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-neutral-50"
+                        >
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium text-neutral-800">{{ mensagem.nome }}</p>
+                                <p class="text-xs text-neutral-400">{{ formatarData(mensagem.created_at) }}</p>
+                            </div>
+                            <ArrowRight :size="16" class="shrink-0 text-neutral-300" aria-hidden="true" />
+                        </Link>
+                    </li>
+                    <li v-if="!ultimasMensagens.length" class="px-5 py-8 text-center text-sm text-neutral-400">
+                        Nenhuma mensagem recebida ainda.
+                    </li>
+                </ul>
+            </div>
         </div>
     </div>
 </template>
