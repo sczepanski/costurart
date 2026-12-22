@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['categoria_id', 'nome', 'slug', 'titulo', 'descricao', 'texto_adicional', 'ordem', 'ativo'])]
+#[Fillable(['categoria_id', 'nome', 'slug', 'codigo', 'titulo', 'descricao', 'texto_adicional', 'ordem', 'ativo'])]
 class Produto extends Model
 {
     use HasFactory, SoftDeletes;

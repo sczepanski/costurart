@@ -42,6 +42,9 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user()?->only('name', 'email'),
             ],
+            'flash' => [
+                'sucesso' => $request->session()->get('sucesso'),
+            ],
             'contact' => [
                 'whatsapp' => $whatsappNumber ? 'https://wa.me/'.$whatsappNumber : null,
                 'phone' => config('services.contact.phone'),

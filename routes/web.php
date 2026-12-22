@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CadastroController;
 use App\Http\Controllers\Admin\ProdutoController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\ContatoController;
@@ -21,4 +22,16 @@ Route::post('/admin/logout', [AuthController::class, 'destroy'])->name('admin.lo
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', fn () => Inertia::render('Admin/Index'))->name('dashboard');
     Route::resource('produtos', ProdutoController::class)->except('show');
+
+    Route::prefix('cadastros/{tipo}')
+        ->whereIn('tipo', ['categorias', 'tecidos', 'cores', 'ambientes'])
+        ->name('cadastros.')
+        ->group(function () {
+            Route::get('/', [CadastroController::class, 'index'])->name('index');
+            Route::get('/novo', [CadastroController::class, 'create'])->name('create');
+            Route::post('/', [CadastroController::class, 'store'])->name('store');
+            Route::get('/{item}/editar', [CadastroController::class, 'edit'])->name('edit');
+            Route::put('/{item}', [CadastroController::class, 'update'])->name('update');
+            Route::delete('/{item}', [CadastroController::class, 'destroy'])->name('destroy');
+        });
 });

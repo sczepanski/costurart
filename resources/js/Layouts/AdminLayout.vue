@@ -1,6 +1,6 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { LayoutDashboard, LogOut, Package, Store } from 'lucide-vue-next';
+import { House, Layers, LayoutDashboard, LogOut, Package, Palette, Store, Tags } from 'lucide-vue-next';
 
 const page = usePage();
 const user = page.props.auth?.user;
@@ -8,6 +8,13 @@ const user = page.props.auth?.user;
 const nav = [
     { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, exato: true },
     { label: 'Produtos', to: '/admin/produtos', icon: Package },
+];
+
+const cadastros = [
+    { label: 'Categorias', to: '/admin/cadastros/categorias', icon: Tags },
+    { label: 'Tecidos', to: '/admin/cadastros/tecidos', icon: Layers },
+    { label: 'Cores', to: '/admin/cadastros/cores', icon: Palette },
+    { label: 'Ambientes', to: '/admin/cadastros/ambientes', icon: House },
 ];
 
 const ativo = (item) => item.exato ? page.url === item.to : page.url.startsWith(item.to);
@@ -27,6 +34,20 @@ const sair = () => router.post('/admin/logout');
             <nav class="flex-1 space-y-1 p-3">
                 <Link
                     v-for="item in nav"
+                    :key="item.to"
+                    :href="item.to"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                    :class="ativo(item)
+                        ? 'bg-primary-50 text-primary-700'
+                        : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'"
+                >
+                    <component :is="item.icon" :size="18" aria-hidden="true" />
+                    {{ item.label }}
+                </Link>
+
+                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-neutral-400">Cadastros</p>
+                <Link
+                    v-for="item in cadastros"
                     :key="item.to"
                     :href="item.to"
                     class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"

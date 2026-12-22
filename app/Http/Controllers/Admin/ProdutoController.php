@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ProdutoRequest;
 use App\Models\Categoria;
 use App\Models\Produto;
 use App\Models\Tecido;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -36,11 +35,12 @@ class ProdutoController extends Controller
     {
         return Inertia::render('Admin/Produtos/Form', [
             'produto' => null,
+            'ordemPadrao' => ((int) Produto::max('ordem')) + 1,
             'opcoes' => $this->opcoesFormulario(),
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(ProdutoRequest $request): RedirectResponse
     {
         $produto = new Produto;
         $produto->fill($this->dadosValidados($request));
@@ -48,7 +48,7 @@ class ProdutoController extends Controller
 
         $this->sincronizarRelacoes($produto, $request);
 
-        return redirect()->route('admin.produtos.edit', $produto)->with('sucesso', 'Produto criado.');
+        return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto criado.');
     }
 
     public function edit(Produto $produto): Response
@@ -60,6 +60,7 @@ class ProdutoController extends Controller
                 'id' => $produto->id,
                 'nome' => $produto->nome,
                 'slug' => $produto->slug,
+                'codigo' => $produto->codigo,
                 'titulo' => $produto->titulo,
                 'descricao' => $produto->descricao,
                 'texto_adicional' => $produto->texto_adicional,
@@ -91,9 +92,9 @@ class ProdutoController extends Controller
         ]);
     }
 
-    public function update(Request $request, Produto $produto): RedirectResponse
+    public function update(ProdutoRequest $request, Produto $produto): RedirectResponse
     {
-        $produto->fill($this->dadosValidados($request, $produto));
+        $produto->fill($this->dadosValidados($request));
         $produto->save();
 
         $this->sincronizarRelacoes($produto, $request);
@@ -108,41 +109,9 @@ class ProdutoController extends Controller
         return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto excluído.');
     }
 
-    private function dadosValidados(Request $request, ?Produto $produto = null): array
+    private function dadosValidados(ProdutoRequest $request): array
     {
-        $dados = $request->validate([
-            'nome' => ['required', 'string', 'max:255'],
-            'slug' => [
-                'nullable', 'string', 'max:255',
-                Rule::unique('produtos', 'slug')
-                    ->where('categoria_id', $request->integer('categoria_id'))
-                    ->ignore($produto?->id),
-            ],
-            'titulo' => ['nullable', 'string', 'max:255'],
-            'descricao' => ['nullable', 'string'],
-            'texto_adicional' => ['nullable', 'string'],
-            'ordem' => ['nullable', 'integer', 'min:0'],
-            'ativo' => ['boolean'],
-            'categoria_id' => ['required', 'exists:categorias,id'],
-            'tecidos' => ['array'],
-            'tecidos.*' => ['exists:tecidos,id'],
-            'imagens' => ['array'],
-            'imagens.*.caminho' => ['required', 'string', 'max:500'],
-            'imagens.*.alt' => ['nullable', 'string', 'max:255'],
-            'imagens.*.ordem' => ['nullable', 'integer', 'min:0'],
-            'destaques' => ['array'],
-            'destaques.*.rotulo' => ['required', 'string', 'max:255'],
-            'destaques.*.icone' => ['nullable', 'string', 'max:100'],
-            'destaques.*.ordem' => ['nullable', 'integer', 'min:0'],
-            'ambientes' => ['array'],
-            'ambientes.*.rotulo' => ['required', 'string', 'max:255'],
-            'ambientes.*.icone' => ['nullable', 'string', 'max:100'],
-            'ambientes.*.ordem' => ['nullable', 'integer', 'min:0'],
-            'detalhes' => ['array'],
-            'detalhes.*.texto' => ['required', 'string', 'max:500'],
-            'detalhes.*.ordem' => ['nullable', 'integer', 'min:0'],
-        ]);
-
+        $dados = $request->validated();
         $dados['slug'] = $dados['slug'] ?: Str::slug($dados['nome']);
         $dados['ativo'] = $request->boolean('ativo');
         $dados['ordem'] = $dados['ordem'] ?? 0;
@@ -150,7 +119,7 @@ class ProdutoController extends Controller
         return $dados;
     }
 
-    private function sincronizarRelacoes(Produto $produto, Request $request): void
+    private function sincronizarRelacoes(Produto $produto, ProdutoRequest $request): void
     {
         $produto->tecidos()->sync($request->input('tecidos', []));
 
@@ -158,6 +127,12 @@ class ProdutoController extends Controller
             $produto->{$relacao}()->delete();
 
             foreach ($request->input($relacao, []) as $i => $item) {
+                unset($item['arquivo'], $item['preview']);
+
+                if ($relacao === 'imagens' && ($arquivo = $request->file("imagens.{$i}.arquivo"))) {
+                    $item['caminho'] = $arquivo->store('produtos', 'public');
+                }
+
                 $atributos = array_filter($item, fn ($v) => $v !== null && $v !== '');
                 $atributos['ordem'] = $atributos['ordem'] ?? $i;
                 $produto->{$relacao}()->create($atributos);

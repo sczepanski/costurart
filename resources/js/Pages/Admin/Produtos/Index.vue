@@ -60,7 +60,7 @@ const confirmarExclusao = (produto) => {
                     <tr v-for="produto in produtos.data" :key="produto.id" class="transition-colors hover:bg-neutral-50">
                         <td class="px-4 py-3">
                             <p class="font-medium text-neutral-800">{{ produto.nome }}</p>
-                            <p class="text-xs text-neutral-400">{{ produto.slug }}</p>
+                            <p class="text-xs text-neutral-400">{{ produto.slug }}<template v-if="produto.codigo"> · {{ produto.codigo }}</template></p>
                         </td>
                         <td class="px-4 py-3 text-neutral-600">{{ produto.categoria?.nome }}</td>
                         <td class="px-4 py-3 text-neutral-600">{{ produto.ordem }}</td>
