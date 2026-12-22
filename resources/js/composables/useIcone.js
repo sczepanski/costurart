@@ -1,3 +1,3 @@
-import * as LucideIcons from 'lucide-vue-next';
+import { icones } from '../icones.js';
 
-export const iconeDe = (nome) => LucideIcons[nome] || LucideIcons.Circle;
+export const iconeDe = (nome) => icones[nome] || icones.Circle;

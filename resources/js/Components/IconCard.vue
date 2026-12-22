@@ -1,6 +1,6 @@
 <script setup>
 import { h, computed } from 'vue';
-import * as LucideIcons from 'lucide-vue-next';
+import { iconeDe } from '../composables/useIcone.js';
 
 const props = defineProps({
     icon: {
@@ -40,7 +40,7 @@ const handleClick = () => {
 };
 
 const iconComponent = computed(() => {
-    return LucideIcons[props.icon] || LucideIcons.Circle;
+    return iconeDe(props.icon);
 });
 </script>
 
