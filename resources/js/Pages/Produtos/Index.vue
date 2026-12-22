@@ -1,5 +1,6 @@
 <script setup>
 import SiteLayout from '../../Layouts/SiteLayout.vue';
+import SeoHead from '../../Components/SeoHead.vue';
 import HeroBanner from '../../Components/HeroBanner.vue';
 import ModelsDescription from '../../Components/ModelsDescription.vue';
 import AcessoriosDescription from '../../Components/AcessoriosDescription.vue';
@@ -26,6 +27,11 @@ defineProps({
 
 <template>
     <div>
+        <SeoHead
+            title="Produtos — Costurart"
+            description="Catálogo completo de modelos de cortinas, persianas e acessórios feitos sob medida. Solicite seu orçamento pelo WhatsApp."
+            path="/produtos"
+        />
         <HeroBanner
             title="Catálogo completo."
             subtitle="Modelos de cortinas, persianas e acessórios feitos sob medida para o seu espaço."

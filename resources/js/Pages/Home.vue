@@ -1,10 +1,13 @@
 <script setup>
+import { computed } from 'vue';
 import SiteLayout from '../Layouts/SiteLayout.vue';
+import SeoHead from '../Components/SeoHead.vue';
 import HeroBanner from '../Components/HeroBanner.vue';
 import ProductCategorySection from "../Components/ProductCategorySection.vue";
 import TrustBar from "../Components/TrustBar.vue";
 import ModelsGallery from "../Components/ModelsGallery.vue";
 import AboutSection from "../Components/AboutSection.vue";
+import { useContact } from '../composables/useContact.js';
 
 defineOptions({
     layout: SiteLayout,
@@ -39,9 +42,30 @@ const secoes = [
         dados: props.secoes.persianas,
     },
 ];
+
+const { contact } = useContact();
+
+const jsonLd = computed(() => JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'HomeAndConstructionBusiness',
+    name: 'Costurart',
+    description: 'Cortinas, persianas, tecidos e acessórios sob medida.',
+    url: window.location.origin,
+    image: `${window.location.origin}/images/hero-banner.webp`,
+    ...(contact.value.phone ? { telephone: contact.value.phone } : {}),
+    ...(contact.value.email ? { email: contact.value.email } : {}),
+    ...(contact.value.address ? { address: { '@type': 'PostalAddress', streetAddress: contact.value.address } } : {}),
+}));
 </script>
 
 <template>
+    <SeoHead
+        title="Costurart — Cortinas, persianas e decoração sob medida"
+        description="Cortinas, persianas, tecidos e acessórios feitos sob medida para o seu espaço. Solicite seu orçamento pelo WhatsApp."
+        path="/"
+    />
+    <script type="application/ld+json" v-text="jsonLd" />
+
     <HeroBanner
         :title="heroTitle"
         subtitle="Tudo que seu ambiente precisa está aqui!"

@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, ref, watch } from 'vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
-import { CheckCircle2, House, Layers, LayoutDashboard, LogOut, Package, Palette, Store, Tags } from 'lucide-vue-next';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { CheckCircle2, ClipboardList, House, Layers, LayoutDashboard, LogOut, Mail, Package, Palette, Store, Tags } from 'lucide-vue-next';
 
 const page = usePage();
 const user = page.props.auth?.user;
@@ -42,6 +42,11 @@ const cadastros = [
     { label: 'Ambientes', to: '/admin/cadastros/ambientes', icon: House },
 ];
 
+const atendimento = [
+    { label: 'Orçamentos', to: '/admin/orcamentos', icon: ClipboardList },
+    { label: 'Mensagens', to: '/admin/mensagens', icon: Mail },
+];
+
 const ativo = (item) => item.exato ? page.url === item.to : page.url.startsWith(item.to);
 
 const sair = () => router.post('/admin/logout');
@@ -49,6 +54,10 @@ const sair = () => router.post('/admin/logout');
 
 <template>
     <div class="flex min-h-screen bg-neutral-100">
+        <Head>
+            <title>Admin — Costurart</title>
+            <meta name="robots" content="noindex, nofollow" />
+        </Head>
         <!-- Sidebar -->
         <aside class="flex w-56 shrink-0 flex-col border-r border-neutral-200 bg-white">
             <div class="flex h-16 items-center gap-2 border-b border-neutral-200 px-5">
@@ -73,6 +82,20 @@ const sair = () => router.post('/admin/logout');
                 <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-neutral-400">Cadastros</p>
                 <Link
                     v-for="item in cadastros"
+                    :key="item.to"
+                    :href="item.to"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+                    :class="ativo(item)
+                        ? 'bg-primary-50 text-primary-700'
+                        : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'"
+                >
+                    <component :is="item.icon" :size="18" aria-hidden="true" />
+                    {{ item.label }}
+                </Link>
+
+                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-neutral-400">Atendimento</p>
+                <Link
+                    v-for="item in atendimento"
                     :key="item.to"
                     :href="item.to"
                     class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"

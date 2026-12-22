@@ -1,11 +1,13 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { Check, ChevronDown, Mail, MapPin, MessageCircle, Phone, Plus, Send, Trash2 } from 'lucide-vue-next';
 
 import SiteLayout from '../Layouts/SiteLayout.vue';
+import SeoHead from '../Components/SeoHead.vue';
 import BaseButton from '../Components/BaseButton.vue';
 import { useContact } from '../composables/useContact.js';
+import { mascaraCepOuTexto } from '../composables/useMascara.js';
 
 defineOptions({
     layout: SiteLayout,
@@ -63,6 +65,7 @@ const contato = ref({
     whatsapp: '',
     email: '',
     mensagem: '',
+    website: '',
 });
 
 const novoItem = (aberto = false) => ({
@@ -85,6 +88,7 @@ const orcamento = ref({
     prazo: '',
     endereco: '',
     observacoes: '',
+    website: '',
 });
 
 const instalacoes = [
@@ -232,7 +236,16 @@ onBeforeUnmount(() => {
     clearTimeout(avisoTimeout);
 });
 
+const registrar = (url, dados) => {
+    router.post(url, dados, {
+        preserveState: true,
+        preserveScroll: true,
+    });
+};
+
 const enviarContato = () => {
+    registrar('/contato', { ...contato.value });
+
     const linhas = [
         `Olá! Meu nome é ${contato.value.nome}.`,
         '',
@@ -246,6 +259,14 @@ const enviarContato = () => {
 };
 
 const enviarOrcamento = () => {
+    registrar('/orcamento', {
+        ...orcamento.value,
+        itens: itens.value.map(({ aberto, ...janela }) => ({
+            ...janela,
+            quantidade: quantidadeJanela(janela),
+        })),
+    });
+
     let mensagem = `Olá! Gostaria de solicitar um orçamento.\n\nNome: ${orcamento.value.nome}\n`;
 
     itens.value.forEach((janela, index) => {
@@ -277,6 +298,11 @@ const enviarOrcamento = () => {
 
 <template>
     <section class="px-6 py-20 md:py-28 bg-light">
+        <SeoHead
+            title="Contato — Costurart"
+            description="Fale com a Costurart: tire dúvidas ou solicite um orçamento de cortinas, persianas e acessórios sob medida."
+            path="/contato"
+        />
         <div class="mx-auto max-w-7xl">
             <div class="text-center">
                 <h1 class="text-4xl font-medium text-neutral-800">Fale com a gente</h1>
@@ -359,6 +385,7 @@ const enviarOrcamento = () => {
 
                     <!-- Contato rápido -->
                     <form v-if="modo === 'contato'" class="mt-6" @submit.prevent="enviarContato">
+                        <input v-model="contato.website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 opacity-0">
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
                                 <label for="contato-nome" class="mb-1.5 block text-sm font-medium text-neutral-700">Nome *</label>
@@ -393,6 +420,7 @@ const enviarOrcamento = () => {
 
                     <!-- Orçamento -->
                     <form v-else class="mt-6 space-y-4" @submit.prevent="enviarOrcamento">
+                        <input v-model="orcamento.website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 opacity-0">
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
                                 <label for="orc-nome" class="mb-1.5 block text-sm font-medium text-neutral-700">Nome *</label>
@@ -561,7 +589,7 @@ const enviarOrcamento = () => {
                             </div>
                             <div>
                                 <label for="orc-endereco" class="mb-1.5 block text-sm font-medium text-neutral-700">Endereço / CEP</label>
-                                <input id="orc-endereco" v-model="orcamento.endereco" type="text" placeholder="Cidade ou CEP" :class="inputClass">
+                                <input id="orc-endereco" :value="orcamento.endereco" type="text" placeholder="Cidade ou CEP" :class="inputClass" @input="mascaraCepOuTexto($event, orcamento, 'endereco')">
                             </div>
                         </div>
 
