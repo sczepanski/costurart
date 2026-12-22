@@ -1,7 +1,7 @@
 <script setup>
-import { ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { ChevronDown, Mail, MapPin, MessageCircle, Phone, Plus, Send, Trash2 } from 'lucide-vue-next';
+import { Check, ChevronDown, Mail, MapPin, MessageCircle, Phone, Plus, Send, Trash2 } from 'lucide-vue-next';
 
 import SiteLayout from '../Layouts/SiteLayout.vue';
 import BaseButton from '../Components/BaseButton.vue';
@@ -196,10 +196,41 @@ const removerItem = (index) => {
     if (itens.value.length > 1) itens.value.splice(index, 1);
 };
 
+const aguardandoRetorno = ref(false);
+const avisoRetorno = ref(false);
+let avisoTimeout;
+
+const mostrarAvisoRetorno = () => {
+    avisoRetorno.value = true;
+    clearTimeout(avisoTimeout);
+    avisoTimeout = setTimeout(() => avisoRetorno.value = false, 5000);
+};
+
+const aoMudarVisibilidade = () => {
+    if (document.visibilityState === 'visible' && aguardandoRetorno.value) {
+        aguardandoRetorno.value = false;
+        mostrarAvisoRetorno();
+    }
+};
+
 const abrirWhatsApp = (mensagem) => {
     const url = whatsappUrl(mensagem);
-    if (url) window.open(url, '_blank', 'noopener');
+    if (url) {
+        window.open(url, '_blank', 'noopener');
+        aguardandoRetorno.value = true;
+    }
 };
+
+onMounted(() => {
+    document.addEventListener('visibilitychange', aoMudarVisibilidade);
+    window.addEventListener('focus', aoMudarVisibilidade);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', aoMudarVisibilidade);
+    window.removeEventListener('focus', aoMudarVisibilidade);
+    clearTimeout(avisoTimeout);
+});
 
 const enviarContato = () => {
     const linhas = [
@@ -318,7 +349,7 @@ const enviarOrcamento = () => {
                             type="button"
                             role="tab"
                             :aria-selected="modo === m.id"
-                            class="rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+                            class="rounded-lg px-4 py-2 text-sm font-medium transition-colors cursor-pointer"
                             :class="modo === m.id ? 'bg-white text-primary-600 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'"
                             @click="modo = m.id"
                         >
@@ -557,6 +588,19 @@ const enviarOrcamento = () => {
                 </div>
             </div>
         </div>
+
+        <Transition name="aviso">
+            <div
+                v-if="avisoRetorno"
+                role="status"
+                class="fixed inset-x-4 bottom-6 z-50 mx-auto flex w-fit max-w-md items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-neutral-800 shadow-xl"
+            >
+                <Check :size="20" class="shrink-0 text-emerald-600" aria-hidden="true" />
+                <p class="text-sm">
+                    Mensagem enviada! Agradecemos pelo contato. Retornaremos em breve pelo WhatsApp.
+                </p>
+            </div>
+        </Transition>
     </section>
 </template>
 
@@ -573,9 +617,22 @@ const enviarOrcamento = () => {
     transform: scale(0.9) translateY(6px);
 }
 
+.aviso-enter-active,
+.aviso-leave-active {
+    transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.aviso-enter-from,
+.aviso-leave-to {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .pop-enter-active,
-    .pop-leave-active {
+    .pop-leave-active,
+    .aviso-enter-active,
+    .aviso-leave-active {
         transition: none;
     }
 }
