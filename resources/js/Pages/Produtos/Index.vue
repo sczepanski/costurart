@@ -1,5 +1,6 @@
 <script setup>
 import SiteLayout from '../../Layouts/SiteLayout.vue';
+import HeroBanner from '../../Components/HeroBanner.vue';
 import ModelsDescription from '../../Components/ModelsDescription.vue';
 import AcessoriosDescription from '../../Components/AcessoriosDescription.vue';
 
@@ -25,16 +26,26 @@ defineProps({
 
 <template>
     <div>
-        <ModelsDescription
-            :type="cortinas.type"
-            :models="cortinas.models"
-            :default-model="cortinas.defaultModel"
+        <HeroBanner
+            title="Catálogo completo."
+            subtitle="Modelos de cortinas, persianas e acessórios feitos sob medida para o seu espaço."
+            image="/images/hero-banner.webp"
+            button-text="Ver modelos"
+            button-link="#catalogo"
         />
-        <ModelsDescription
-            :type="persianas.type"
-            :models="persianas.models"
-            :default-model="persianas.defaultModel"
-        />
+
+        <div id="catalogo">
+            <ModelsDescription
+                :type="cortinas.type"
+                :models="cortinas.models"
+                :default-model="cortinas.defaultModel"
+            />
+            <ModelsDescription
+                :type="persianas.type"
+                :models="persianas.models"
+                :default-model="persianas.defaultModel"
+            />
+        </div>
         <AcessoriosDescription :acessorios="acessorios" />
     </div>
 </template>

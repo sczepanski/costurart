@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
+import { ChevronDown } from 'lucide-vue-next';
 
 import ImageCarousel from "./ImageCarousel.vue";
 import IconCard from "./IconCard.vue";
@@ -28,6 +29,7 @@ const confianca = [
 ];
 
 const selectedModel = ref(props.defaultModel || props.models[0]?.name || '');
+const detalhesAbertos = ref(false);
 
 const tipoOrcamento = computed(() => ({ Cortinas: 'Cortina', Persianas: 'Persiana' })[props.type.title] ?? props.type.title);
 const urlOrcamento = computed(() => `/contato?tipo=${encodeURIComponent(tipoOrcamento.value)}&modelo=${encodeURIComponent(selectedModel.value)}`);
@@ -54,15 +56,21 @@ const selectModel = (modelName) => {
                 <p class="text-xl font text-neutral-500 mt-2 whitespace-pre-line">{{ type.description }}</p>
             </div>
 
-            <ul class="flex gap-24 items-center justify-center text-lg tracking-wider border-b-2 border-neutral-200 w-fit mx-auto px-8 py-4 mt-6">
+            <ul class="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
                 <li
                     v-for="model in models"
                     :key="model.name"
-                    @click="selectModel(model.name)"
-                    class="cursor-pointer transition-colors duration-200"
-                    :class="selectedModel === model.name ? 'text-blue-600 font-semibold' : 'text-neutral-500 hover:text-neutral-700'"
                 >
-                    {{ model.name }}
+                    <button
+                        type="button"
+                        class="w-full cursor-pointer rounded-xl border px-3 py-2.5 text-center text-sm font-medium transition-all duration-200"
+                        :class="selectedModel === model.name
+                            ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-sm shadow-blue-600/10'
+                            : 'border-neutral-200 bg-white text-neutral-600 hover:border-blue-300 hover:text-blue-600'"
+                        @click="selectModel(model.name)"
+                    >
+                        {{ model.name }}
+                    </button>
                 </li>
             </ul>
 
@@ -73,7 +81,23 @@ const selectModel = (modelName) => {
                     class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12 items-center"
                 >
                     <!-- Descrição (3 colunas) -->
-                    <div class="lg:col-span-2 space-y-6">
+                    <div class="order-last space-y-6 lg:order-none lg:col-span-2">
+                        <button
+                            type="button"
+                            class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-700 lg:hidden"
+                            :aria-expanded="detalhesAbertos"
+                            @click="detalhesAbertos = !detalhesAbertos"
+                        >
+                            Mais detalhes do modelo
+                            <ChevronDown :size="18" class="transition-transform duration-200" :class="detalhesAbertos ? 'rotate-180' : ''" aria-hidden="true" />
+                        </button>
+
+                        <div
+                            class="grid transition-[grid-template-rows] duration-300 ease-in-out"
+                            :class="detalhesAbertos ? 'grid-rows-[1fr]' : 'grid-rows-[0fr] lg:grid-rows-[1fr]'"
+                        >
+                            <div class="overflow-hidden">
+                                <div class="space-y-6">
                         <div>
                             <h3 class="text-2xl font-medium text-neutral-800">Modelo - {{ currentModel?.title }}</h3>
 
@@ -97,11 +121,11 @@ const selectModel = (modelName) => {
                             <p class="text-neutral-600 leading-relaxed">{{ currentModel?.additional }}</p>
                         </div>
 
-                        <ul class="flex gap-4 divide-x divide-neutral-300">
+                        <ul class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                             <li
                                 v-for="item in currentModel?.highlights"
                                 :key="item.label"
-                                class="flex items-center gap-2.5 text-neutral-700 pr-4 first:pl-0"
+                                class="flex items-center gap-2.5 text-neutral-700"
                             >
                                 <component :is="iconeDe(item.icon)" :size="20" :stroke-width="1.8" class="shrink-0 text-blue-600" aria-hidden="true" />
                                 <span>{{ item.label }}</span>
@@ -123,11 +147,14 @@ const selectModel = (modelName) => {
                                 />
                             </div>
                         </div>
+                                </div>
+                            </div>
+                        </div>
 
                         <div>
                             <Link
                                 :href="urlOrcamento"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-semibold text-white button-solid shadow-lg transition-all duration-300 ease-out hover:brightness-125 active:scale-95"
+                                class="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 font-semibold text-white button-solid shadow-lg transition-all duration-300 ease-out hover:brightness-125 active:scale-95 sm:inline-flex sm:w-auto"
                                 :style="{ '--button-shadow-color': 'var(--color-primary-600)' }"
                             >
                                 Solicite seu orçamento
@@ -143,7 +170,7 @@ const selectModel = (modelName) => {
                     </div>
 
                     <!-- Carrossel de Imagens (2 colunas) -->
-                    <div class="lg:col-span-1">
+                    <div class="order-first lg:order-none lg:col-span-1">
                         <ImageCarousel
                             :images="currentImages"
                             :autoplay="8"

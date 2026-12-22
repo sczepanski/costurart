@@ -42,7 +42,7 @@ defineProps({
                     {{ subtitle }}
                 </p>
 
-                <BaseButton href="#produtos" variant="solid" class="mt-2" rounded >
+                <BaseButton :href="buttonLink" variant="solid" class="mt-2" rounded >
                     {{ buttonText }}
                 </BaseButton>
             </div>

@@ -12,9 +12,6 @@ const { whatsappUrl } = useContact()
 const links = [
     { label: 'Início', to: '/' },
     { label: 'Produtos', to: '/produtos' },
-    { label: 'Cortinas', to: '/cortinas' },
-    { label: 'Persianas', to: '/persianas' },
-    { label: 'Acessórios', to: '/acessorios' },
     { label: 'Contato', to: '/contato' },
 ]
 

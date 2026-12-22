@@ -50,6 +50,13 @@ class Catalogo
         return ['models' => $models, 'images' => $images];
     }
 
+    private static function iconeModelo(Produto $produto): ?string
+    {
+        $icone = "/assets/icons/{$produto->slug}.svg";
+
+        return File::exists(public_path(ltrim($icone, '/'))) ? $icone : null;
+    }
+
     private static function iconeCategoria(string $slug): string
     {
         return match ($slug) {
@@ -73,6 +80,7 @@ class Catalogo
             ->map(fn (Produto $produto) => [
                 'name' => $produto->nome,
                 'title' => $produto->titulo,
+                'icone' => self::iconeModelo($produto),
                 'fabric' => $produto->tecidos->first()?->nome,
                 'fabrics' => $produto->tecidos->pluck('nome')->all(),
                 'description' => $produto->descricao,
