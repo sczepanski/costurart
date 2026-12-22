@@ -28,6 +28,7 @@ Thumbs.db
 .npmrc
 AGENTS.md
 CLAUDE.md
+PENDENCIAS.md
 npm-debug.log
 yarn-error.log
 /bootstrap/cache/services.php
