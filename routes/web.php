@@ -22,3 +22,7 @@ Route::get('/persianas', function () {
 Route::get('/acessorios', function () {
     return Inertia::render('Acessorios');
 })->name('acessorios');
+
+Route::get('/contato', function () {
+    return Inertia::render('Contato');
+})->name('contato');

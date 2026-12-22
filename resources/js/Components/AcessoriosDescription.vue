@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
-import {Send} from "lucide-vue-next";
+import { MessageCircle } from "lucide-vue-next";
+import { router } from "@inertiajs/vue3";
 
 import Almofadas from "../../../public/images/accesorios/almofadas.webp";
 import Deslizantes from "../../../public/images/accesorios/deslizantes.webp";
@@ -12,9 +13,6 @@ import Tecidos from "../../../public/images/accesorios/tecidos.webp";
 import Trilhosuico from "../../../public/images/accesorios/trilhosuico.webp";
 import Varoes from "../../../public/images/accesorios/varoes.webp";
 import BaseButton from "./BaseButton.vue";
-import { useContact } from "../composables/useContact.js";
-
-const { whatsappUrl } = useContact();
 
 const acessorios = [
     {
@@ -64,90 +62,83 @@ const acessorios = [
     }
 ];
 
-const isModalOpen = ref(false);
-const selectedAcessorio = ref(null);
+const activeTooltip = ref(null);
 
-const openModal = (acessorio) => {
-    selectedAcessorio.value = acessorio;
-    isModalOpen.value = true;
+const toggleTooltip = (acessorio, event) => {
+    if (activeTooltip.value?.titulo === acessorio.titulo) {
+        activeTooltip.value = null;
+        return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    activeTooltip.value = {
+        titulo: acessorio.titulo,
+        acessorio,
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+    };
 };
 
-const closeModal = () => {
-    isModalOpen.value = false;
-    selectedAcessorio.value = null;
+const goToContato = (acessorio) => {
+    router.visit(`/contato?item=${encodeURIComponent(acessorio.titulo)}`);
 };
-
-const sendToWhatsApp = () => {
-    const url = whatsappUrl(`Olá! Gostaria de saber mais sobre ${selectedAcessorio.value.titulo}`);
-    if (url) window.open(url, '_blank');
-    closeModal();
-};
-
 </script>
 
 <template>
     <section class="px-6 py-20 md:py-28 bg-dark">
         <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-12">Acessórios</h2>
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mx-auto max-w-7xl">
-            <button v-for="acessorio in acessorios" :key="acessorio.titulo" @click="openModal(acessorio)" class="block relative group overflow-hidden rounded-xl cursor-pointer">
-                <img :src="acessorio.imagem" :alt="acessorio.titulo" class="aspect-square object-cover transition-transform duration-500 ease-out group-hover:scale-110">
-                <div class="absolute bottom-0 left-0 right-0 p-4 dark-glass">
-                    <h3 class="text-white text-lg font-medium text-center">{{ acessorio.titulo }}</h3>
-                </div>
-            </button>
-        </div>
-    </section>
+            <div
+                v-for="acessorio in acessorios"
+                :key="acessorio.titulo"
+                class="relative"
+                @mouseleave="activeTooltip = null"
+            >
+                <button @click="(event) => toggleTooltip(acessorio, event)" class="block relative group w-full overflow-hidden rounded-xl cursor-pointer">
+                    <img :src="acessorio.imagem" :alt="acessorio.titulo" class="aspect-square object-cover transition-transform duration-500 ease-out group-hover:scale-110">
+                    <div class="absolute bottom-0 left-0 right-0 p-4 dark-glass">
+                        <h3 class="text-white text-lg font-medium text-center">{{ acessorio.titulo }}</h3>
+                    </div>
+                </button>
 
-    <!-- Modal -->
-    <Transition name="modal">
-        <div v-if="isModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4" @click.self="closeModal">
-            <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
-            <div class="relative bg-white rounded-2xl p-8 max-w-md w-full mx-auto">
-                <h2 class="text-2xl font-medium text-neutral-800 mb-2">Confirmar envio</h2>
-                <p class="text-neutral-600 mb-6">Deseja enviar uma mensagem sobre <span class="font-semibold text-neutral-800">{{ selectedAcessorio?.titulo }}</span> diretamente para o WhatsApp?</p>
-                <div class="flex gap-4 justify-between">
-                    <BaseButton @click="closeModal" variant="outline" size="lg">
-                        Voltar
+                <Transition name="tip">
+                    <BaseButton
+                        v-if="activeTooltip?.titulo === acessorio.titulo"
+                        variant="solid"
+                        size="sm"
+                        class="tip absolute z-20 whitespace-nowrap"
+                        :style="{ left: activeTooltip.x + 'px', top: activeTooltip.y + 'px' }"
+                        @click="goToContato(activeTooltip.acessorio)"
+                    >
+                        Entrar em contato?
+                        <MessageCircle :size="14" aria-hidden="true" />
                     </BaseButton>
-
-                    <BaseButton @click="sendToWhatsApp" variant="solid" size="lg" color="success">
-                        Entrar em Contato
-                        <Send />
-                    </BaseButton>
-                </div>
+                </Transition>
             </div>
         </div>
-    </Transition>
+    </section>
 </template>
 
 <style scoped>
-.modal-enter-active,
-.modal-leave-active {
-    transition: opacity 300ms ease, transform 300ms ease;
+.tip {
+    translate: -50% calc(-100% - 10px);
 }
 
-.modal-enter-from,
-.modal-leave-to {
+.tip-enter-active,
+.tip-leave-active {
+    transition: opacity 200ms ease, translate 200ms ease;
+}
+
+.tip-enter-from,
+.tip-leave-to {
     opacity: 0;
-    transform: scale(0.95);
-}
-
-.modal-enter-to,
-.modal-leave-from {
-    opacity: 1;
-    transform: scale(1);
+    translate: -50% calc(-100% - 18px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .modal-enter-active,
-    .modal-leave-active {
+    .tip-enter-active,
+    .tip-leave-active {
         transition: none;
-    }
-
-    .modal-enter-from,
-    .modal-leave-to {
-        opacity: 1;
-        transform: scale(1);
     }
 }
 </style>

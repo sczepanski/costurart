@@ -1,8 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
 
-import { useContact } from '../composables/useContact.js';
-import BaseButton from "./BaseButton.vue";
 import ImageCarousel from "./ImageCarousel.vue";
 import IconCard from "./IconCard.vue";
 
@@ -25,9 +24,10 @@ const props = defineProps({
     }
 });
 
-const { whatsappUrl } = useContact();
-
 const selectedModel = ref(props.defaultModel || props.models[0]?.name || '');
+
+const tipoOrcamento = computed(() => ({ Cortinas: 'Cortina', Persianas: 'Persiana' })[props.type.title] ?? props.type.title);
+const urlOrcamento = computed(() => `/contato?tipo=${encodeURIComponent(tipoOrcamento.value)}&modelo=${encodeURIComponent(selectedModel.value)}`);
 
 const currentModel = computed(() => props.models.find(m => m.name === selectedModel.value));
 const currentImages = computed(() => {
@@ -123,9 +123,13 @@ const selectModel = (modelName) => {
                         </div>
 
                         <div>
-                            <BaseButton :href="whatsappUrl()" variant="solid" size="lg">
+                            <Link
+                                :href="urlOrcamento"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-semibold text-white button-solid shadow-lg transition-all duration-300 ease-out hover:brightness-125 active:scale-95"
+                                :style="{ '--button-shadow-color': 'var(--color-primary-600)' }"
+                            >
                                 Solicite seu orçamento
-                            </BaseButton>
+                            </Link>
 
                             <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-500">
                                 <li v-for="item in confianca" :key="item.label" class="flex items-center gap-1.5">

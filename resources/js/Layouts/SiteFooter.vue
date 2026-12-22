@@ -11,6 +11,7 @@ const links = [
     { label: 'Persianas', href: '/#persianas' },
     { label: 'Modelos', href: '/#modelos' },
     { label: 'Sobre nós', href: '/#sobre' },
+    { label: 'Contato', href: '/contato' },
 ];
 </script>
 
