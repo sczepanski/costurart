@@ -8,6 +8,7 @@ use App\Models\Categoria;
 use App\Models\Produto;
 use App\Models\Tecido;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,14 +21,25 @@ class ProdutoController extends Controller
         'MoveHorizontal', 'Ruler', 'Wrench', 'Clock', 'Check',
     ];
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $q = trim((string) $request->input('q', ''));
+
+        $produtos = Produto::with('categoria')
+            ->withCount('imagens')
+            ->when($q !== '', fn ($query) => $query->where(function ($w) use ($q) {
+                $w->where('nome', 'like', "%{$q}%")
+                    ->orWhere('slug', 'like', "%{$q}%")
+                    ->orWhere('codigo', 'like', "%{$q}%");
+            }))
+            ->orderBy('ordem')
+            ->orderBy('nome')
+            ->paginate(15)
+            ->withQueryString();
+
         return Inertia::render('Admin/Produtos/Index', [
-            'produtos' => Produto::with('categoria')
-                ->withCount('imagens')
-                ->orderBy('ordem')
-                ->orderBy('nome')
-                ->paginate(15),
+            'produtos' => $produtos,
+            'q' => $q,
         ]);
     }
 

@@ -1,7 +1,8 @@
 <script setup>
-import { router, usePage } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
-import { Pencil, Plus } from 'lucide-vue-next';
+import { Pencil, Plus, Search } from 'lucide-vue-next';
+import { ref, watch } from 'vue';
 import AdminLayout from '../../../Layouts/AdminLayout.vue';
 import ConfirmarBotao from '../../../Components/ConfirmarBotao.vue';
 
@@ -12,10 +13,20 @@ const props = defineProps({
     titulo: { type: String, required: true },
     singular: { type: String, required: true },
     itens: { type: Array, required: true },
+    q: { type: String, default: '' },
 });
 
 const base = `/admin/cadastros/${props.tipo}`;
-const page = usePage();
+
+const busca = ref(props.q);
+let timeoutBusca;
+
+watch(busca, (valor) => {
+    clearTimeout(timeoutBusca);
+    timeoutBusca = setTimeout(() => {
+        router.get(base, { q: valor || undefined }, { preserveState: true, preserveScroll: true, replace: true });
+    }, 300);
+});
 </script>
 
 <template>
@@ -25,18 +36,25 @@ const page = usePage();
                 <h1 class="text-2xl font-semibold text-neutral-800">{{ titulo }}</h1>
                 <p class="mt-1 text-sm text-neutral-500">{{ itens.length }} {{ singular }}(s) cadastrado(s)</p>
             </div>
-            <Link
-                :href="`${base}/novo`"
-                class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
-            >
-                <Plus :size="18" aria-hidden="true" />
-                Novo {{ singular }}
-            </Link>
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <Search :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+                    <input
+                        v-model="busca"
+                        type="search"
+                        :placeholder="`Buscar ${singular}...`"
+                        class="w-56 rounded-xl border border-neutral-300 bg-white py-2.5 pl-9 pr-4 text-sm text-neutral-900 placeholder-neutral-400 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30"
+                    >
+                </div>
+                <Link
+                    :href="`${base}/novo`"
+                    class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
+                >
+                    <Plus :size="18" aria-hidden="true" />
+                    Novo {{ singular }}
+                </Link>
+            </div>
         </div>
-
-        <p v-if="page.props.flash?.sucesso" class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-            {{ page.props.flash.sucesso }}
-        </p>
 
         <div class="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
             <table class="w-full text-sm">

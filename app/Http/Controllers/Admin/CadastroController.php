@@ -10,6 +10,7 @@ use App\Models\Cor;
 use App\Models\Tecido;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -90,15 +91,17 @@ class CadastroController extends Controller
         return $config['model']::findOrFail($id);
     }
 
-    public function index(string $tipo): Response
+    public function index(Request $request, string $tipo): Response
     {
         $config = $this->config($tipo);
         $classe = $config['model'];
+        $q = trim((string) $request->input('q', ''));
 
         $query = $classe::query()->orderBy('ordem')->orderBy('nome');
         if (isset($config['with'])) {
             $query->with($config['with']);
         }
+        $query->when($q !== '', fn ($w) => $w->where('nome', 'like', "%{$q}%"));
 
         $itens = $query->get()->map(fn (Model $m) => [
             'id' => $m->id,
@@ -113,6 +116,7 @@ class CadastroController extends Controller
             'titulo' => $config['titulo'],
             'singular' => $config['singular'],
             'itens' => $itens,
+            'q' => $q,
         ]);
     }
 

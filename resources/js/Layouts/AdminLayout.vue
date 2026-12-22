@@ -1,9 +1,34 @@
 <script setup>
+import { onBeforeUnmount, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { House, Layers, LayoutDashboard, LogOut, Package, Palette, Store, Tags } from 'lucide-vue-next';
+import { CheckCircle2, House, Layers, LayoutDashboard, LogOut, Package, Palette, Store, Tags } from 'lucide-vue-next';
 
 const page = usePage();
 const user = page.props.auth?.user;
+
+const toasts = ref([]);
+let proximoToast = 0;
+const timeoutsToast = new Set();
+
+const removerToast = (id) => {
+    toasts.value = toasts.value.filter((t) => t.id !== id);
+};
+
+watch(() => page.props.flash, (flashProps) => {
+    const mensagem = flashProps?.sucesso;
+    if (!mensagem) return;
+
+    const id = ++proximoToast;
+    toasts.value.push({ id, mensagem });
+
+    const timeout = setTimeout(() => {
+        timeoutsToast.delete(timeout);
+        removerToast(id);
+    }, 3000);
+    timeoutsToast.add(timeout);
+}, { immediate: true });
+
+onBeforeUnmount(() => timeoutsToast.forEach(clearTimeout));
 
 const nav = [
     { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, exato: true },
@@ -84,5 +109,63 @@ const sair = () => router.post('/admin/logout');
                 <slot />
             </main>
         </div>
+
+        <TransitionGroup name="toast" tag="div" class="fixed right-6 top-6 z-50 flex w-80 flex-col gap-3">
+            <div
+                v-for="toast in toasts"
+                :key="toast.id"
+                class="overflow-hidden rounded-xl border border-emerald-300 bg-emerald-50 shadow-lg"
+            >
+                <div class="flex items-center gap-3 px-4 py-3">
+                    <CheckCircle2 :size="20" class="shrink-0 text-emerald-600" aria-hidden="true" />
+                    <p class="text-sm font-medium text-neutral-700">{{ toast.mensagem }}</p>
+                </div>
+                <div class="h-1 w-full bg-emerald-200">
+                    <div class="toast-barra h-full bg-emerald-500" />
+                </div>
+            </div>
+        </TransitionGroup>
     </div>
 </template>
+
+<style scoped>
+.toast-enter-active,
+.toast-leave-active,
+.toast-move {
+    transition: opacity 250ms ease, transform 250ms cubic-bezier(0.21, 0.61, 0.36, 1);
+}
+
+.toast-enter-from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+}
+
+.toast-leave-to {
+    opacity: 0;
+    transform: translateY(-12px);
+}
+
+.toast-barra {
+    width: 100%;
+    animation: esvaziar-toast 3s linear forwards;
+}
+
+@keyframes esvaziar-toast {
+    from {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-enter-active,
+    .toast-leave-active,
+    .toast-barra {
+        transition: none;
+        animation: none;
+    }
+}
+</style>
