@@ -388,11 +388,11 @@ const enviarOrcamento = () => {
                         <input v-model="contato.website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 opacity-0">
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
-                                <label for="contato-nome" class="mb-1.5 block text-sm font-medium text-neutral-700">Nome *</label>
+                                <label for="contato-nome" class="mb-1.5 block text-sm font-medium text-neutral-700">Nome <span class="text-neutral-400 font-normal">(obrigatório)</span></label>
                                 <input id="contato-nome" v-model="contato.nome" type="text" required placeholder="Seu nome" :class="inputClass">
                             </div>
                             <div>
-                                <label for="contato-whatsapp" class="mb-1.5 block text-sm font-medium text-neutral-700">WhatsApp *</label>
+                                <label for="contato-whatsapp" class="mb-1.5 block text-sm font-medium text-neutral-700">WhatsApp <span class="text-neutral-400 font-normal">(obrigatório)</span></label>
                                 <input id="contato-whatsapp" :value="contato.whatsapp" type="tel" inputmode="numeric" maxlength="15" required placeholder="(47) 99999-9999" :class="inputClass" @input="mascararWhatsApp($event, contato)">
                             </div>
                             <div class="sm:col-span-2">
@@ -400,7 +400,7 @@ const enviarOrcamento = () => {
                                 <input id="contato-email" v-model="contato.email" type="email" placeholder="voce@email.com" :class="inputClass">
                             </div>
                             <div class="sm:col-span-2">
-                                <label for="contato-mensagem" class="mb-1.5 block text-sm font-medium text-neutral-700">Mensagem *</label>
+                                <label for="contato-mensagem" class="mb-1.5 block text-sm font-medium text-neutral-700">Mensagem <span class="text-neutral-400 font-normal">(obrigatório)</span></label>
                                 <textarea
                                     id="contato-mensagem"
                                     v-model="contato.mensagem"
@@ -423,11 +423,11 @@ const enviarOrcamento = () => {
                         <input v-model="orcamento.website" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="absolute -left-[9999px] h-0 w-0 opacity-0">
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
-                                <label for="orc-nome" class="mb-1.5 block text-sm font-medium text-neutral-700">Nome *</label>
+                                <label for="orc-nome" class="mb-1.5 block text-sm font-medium text-neutral-700">Nome <span class="text-neutral-400 font-normal">(obrigatório)</span></label>
                                 <input id="orc-nome" v-model="orcamento.nome" type="text" required placeholder="Seu nome" :class="inputClass">
                             </div>
                             <div>
-                                <label for="orc-whatsapp" class="mb-1.5 block text-sm font-medium text-neutral-700">WhatsApp *</label>
+                                <label for="orc-whatsapp" class="mb-1.5 block text-sm font-medium text-neutral-700">WhatsApp <span class="text-neutral-400 font-normal">(obrigatório)</span></label>
                                 <input id="orc-whatsapp" :value="orcamento.whatsapp" type="tel" inputmode="numeric" maxlength="15" required placeholder="(47) 99999-9999" :class="inputClass" @input="mascararWhatsApp($event, orcamento)">
                             </div>
                             <div class="sm:col-span-2">
@@ -502,7 +502,7 @@ const enviarOrcamento = () => {
                                 <div class="overflow-hidden">
                                     <div class="grid grid-cols-1 gap-4 border-t border-neutral-100 px-4 py-4 sm:grid-cols-2 md:px-5">
                                         <div>
-                                            <label :for="`tipo-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Tipo *</label>
+                                            <label :for="`tipo-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Tipo <span class="text-neutral-400 font-normal">(obrigatório)</span></label>
                                             <select :id="`tipo-${index}`" v-model="janela.tipo" :class="inputClass" @change="janela.modelo = ''; janela.tecido = ''; janela.cor = ''">
                                                 <option>Cortina</option>
                                                 <option>Persiana</option>
@@ -540,11 +540,11 @@ const enviarOrcamento = () => {
                                         </div>
                                         <div class="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-5">
                                             <div class="sm:col-span-2">
-                                                <label :for="`altura-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Altura (cm) *</label>
+                                                <label :for="`altura-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Altura (cm) <span class="text-neutral-400 font-normal">(obrigatório)</span></label>
                                                 <input :id="`altura-${index}`" v-model="janela.altura" type="number" min="0" step="0.01" required placeholder="Ex.: 200" :class="inputClass">
                                             </div>
                                             <div class="sm:col-span-2">
-                                                <label :for="`largura-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Largura (cm) *</label>
+                                                <label :for="`largura-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Largura (cm) <span class="text-neutral-400 font-normal">(obrigatório)</span></label>
                                                 <input :id="`largura-${index}`" v-model="janela.largura" type="number" min="0" step="0.01" required placeholder="Ex.: 150" :class="inputClass">
                                             </div>
                                             <div>

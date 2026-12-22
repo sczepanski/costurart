@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { Link } from '@inertiajs/vue3';
 
 const props = defineProps({
     variant: {
@@ -39,6 +40,8 @@ const props = defineProps({
     },
 });
 
+const interno = computed(() => !!props.href && !props.external && props.href.startsWith('/'));
+
 const colorStyles = computed(() => {
     if (props.variant !== 'solid') return {};
     return {
@@ -51,9 +54,33 @@ const colorStyles = computed(() => {
 </script>
 
 <template>
-    <!-- Renderiza um link quando href é informado -->
+    <!-- Renderiza Link do Inertia para rotas internas -->
+    <Link
+        v-if="href && interno"
+        :href="href"
+        :style="colorStyles"
+        :class="[
+        'inline-flex items-center justify-center gap-2 font-semibold cursor-pointer',
+        'transition-all duration-300 ease-out active:scale-95',
+        variant === 'solid'
+            ? 'text-white button-solid hover:brightness-125 shadow-lg shadow-[var(--button-shadow-color)]/0 hover:shadow-lg hover:shadow-[var(--button-shadow-color)]/30'
+            : variant === 'glass'
+            ? 'text-white button-glass'
+            : 'button-outline',
+        {
+            lg: 'px-6 py-3',
+            sm: 'px-4 py-2 text-sm',
+        }[size],
+        rounded ? 'rounded-full' : 'rounded-xl',
+
+    ]"
+    >
+        <slot/>
+    </Link>
+
+    <!-- Renderiza um link externo/âncora quando href é informado -->
     <a
-        v-if="href"
+        v-else-if="href"
         :href="href"
         :target="external ? '_blank' : undefined"
         :rel="external ? 'noopener noreferrer' : undefined"

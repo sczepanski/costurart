@@ -1,6 +1,6 @@
 <script setup>
 import {MoveUpRight} from "lucide-vue-next";
-import {router} from "@inertiajs/vue3";
+import {Link, router} from "@inertiajs/vue3";
 import BaseButton from './BaseButton.vue';
 import ImageCarousel from './ImageCarousel.vue';
 
@@ -41,12 +41,7 @@ const props = defineProps({
     },
 });
 
-const handleDetailsClick = (image, index) => {
-    console.log('Details clicked:', image, index);
-    // Implementar navegação ou ação desejada
-};
-
-const handleModelClick = () => {
+const handleDetailsClick = () => {
     router.get('/produtos');
 };
 </script>
@@ -83,10 +78,10 @@ const handleModelClick = () => {
                     Disponíveis nos seguintes modelos
                 </p>
                 <section class="mt-4 flex flex-wrap items-center gap-3">
-                    <div
+                    <Link
                         v-for="model in models"
                         :key="model.nome"
-                        @click="handleModelClick"
+                        href="/produtos"
                         class="group relative flex h-24 w-24 flex-col items-center justify-center gap-1.5 rounded-xl border border-primary-600/20 bg-white p-2 shadow-md shadow-primary-600/10 transition-all duration-200 ease-out hover:-translate-y-1 hover:border-primary-600 hover:shadow-lg hover:shadow-primary-600/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 cursor-pointer"
                     >
                         <img
@@ -103,11 +98,11 @@ const handleModelClick = () => {
                         >
             ↗
                         </span>
-                    </div>
+                    </Link>
                 </section>
 
                 <div class="mt-8">
-                    <BaseButton href="#modelos" variant="solid">
+                    <BaseButton href="/produtos" variant="solid">
                         Conheça os modelos
                         <MoveUpRight :size="20" :stroke-width="2"/>
                     </BaseButton>

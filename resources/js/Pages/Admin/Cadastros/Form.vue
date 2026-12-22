@@ -68,7 +68,10 @@ const submit = () => {
                     :key="campo.name"
                     :class="['textarea', 'chips'].includes(campo.type) ? 'sm:col-span-2' : ''"
                 >
-                    <label :for="campo.name" :class="labelClass">{{ campo.label }}</label>
+                    <label :for="campo.name" :class="labelClass">
+                        {{ campo.label }}
+                        <span v-if="campo.obrigatorio" class="font-normal text-neutral-400">(obrigatório)</span>
+                    </label>
 
                     <input
                         v-if="campo.type === 'slug'"
@@ -77,6 +80,7 @@ const submit = () => {
                         type="text"
                         :class="inputClass"
                         :placeholder="campo.placeholder"
+                        :required="!!campo.obrigatorio"
                         @input="form[campo.name] = mascaraSlug($event.target.value)"
                     >
                     <input
@@ -85,6 +89,7 @@ const submit = () => {
                         v-model="form[campo.name]"
                         :type="campo.type"
                         min="0"
+                        :required="!!campo.obrigatorio"
                         :class="inputClass"
                         :placeholder="campo.placeholder"
                     >

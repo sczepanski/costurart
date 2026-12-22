@@ -28,7 +28,7 @@ class CadastroController extends Controller
                 'with' => ['produtos'],
                 'detalhe' => fn (Categoria $m) => $m->slug,
                 'campos' => [
-                    ['name' => 'nome', 'label' => 'Nome', 'type' => 'text'],
+                    ['name' => 'nome', 'label' => 'Nome', 'type' => 'text', 'obrigatorio' => true],
                     ['name' => 'slug', 'label' => 'Slug', 'type' => 'slug', 'placeholder' => 'Gerado do nome se vazio'],
                     ['name' => 'descricao', 'label' => 'Descrição', 'type' => 'textarea'],
                     ['name' => 'ordem', 'label' => 'Ordem', 'type' => 'number'],
@@ -43,7 +43,7 @@ class CadastroController extends Controller
                 'with' => ['cores', 'produtos'],
                 'detalhe' => fn (Tecido $m) => $m->cores->pluck('nome')->join(', '),
                 'campos' => [
-                    ['name' => 'nome', 'label' => 'Nome', 'type' => 'text'],
+                    ['name' => 'nome', 'label' => 'Nome', 'type' => 'text', 'obrigatorio' => true],
                     ['name' => 'cores', 'label' => 'Cores disponíveis', 'type' => 'chips', 'opcoes' => 'cores'],
                     ['name' => 'ordem', 'label' => 'Ordem', 'type' => 'number'],
                     ['name' => 'ativo', 'label' => 'Ativo', 'type' => 'checkbox'],
@@ -57,7 +57,7 @@ class CadastroController extends Controller
                 'with' => ['tecidos'],
                 'detalhe' => fn (Cor $m) => $m->tecidos->pluck('nome')->join(', '),
                 'campos' => [
-                    ['name' => 'nome', 'label' => 'Nome', 'type' => 'text'],
+                    ['name' => 'nome', 'label' => 'Nome', 'type' => 'text', 'obrigatorio' => true],
                     ['name' => 'ordem', 'label' => 'Ordem', 'type' => 'number'],
                     ['name' => 'ativo', 'label' => 'Ativo', 'type' => 'checkbox'],
                 ],
@@ -68,7 +68,7 @@ class CadastroController extends Controller
                 'singular' => 'ambiente',
                 'genero' => 'm',
                 'campos' => [
-                    ['name' => 'nome', 'label' => 'Nome', 'type' => 'text'],
+                    ['name' => 'nome', 'label' => 'Nome', 'type' => 'text', 'obrigatorio' => true],
                     ['name' => 'ordem', 'label' => 'Ordem', 'type' => 'number'],
                     ['name' => 'ativo', 'label' => 'Ativo', 'type' => 'checkbox'],
                 ],

@@ -87,7 +87,7 @@ const submit = () => {
 
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div class="sm:col-span-2">
-                        <label for="nome" :class="labelClass">Nome *</label>
+                        <label for="nome" :class="labelClass">Nome <span class="font-normal text-neutral-400">(obrigatório)</span></label>
                         <input id="nome" v-model="form.nome" type="text" required :class="inputClass" placeholder="Ex.: Prega">
                         <p v-if="form.errors.nome" class="mt-1 text-sm text-red-600">{{ form.errors.nome }}</p>
                     </div>
@@ -118,7 +118,7 @@ const submit = () => {
                     </div>
 
                     <div>
-                        <label for="categoria" :class="labelClass">Categoria *</label>
+                        <label for="categoria" :class="labelClass">Categoria <span class="font-normal text-neutral-400">(obrigatório)</span></label>
                         <select id="categoria" v-model="form.categoria_id" required :class="inputClass">
                             <option value="" disabled>Selecione...</option>
                             <option v-for="c in opcoes.categorias" :key="c.id" :value="c.id">{{ c.nome }}</option>
@@ -231,7 +231,7 @@ const submit = () => {
                     <div class="mt-4 space-y-3">
                         <div v-for="(d, i) in form.destaques" :key="i" class="space-y-2 rounded-xl border border-neutral-100 p-3">
                             <div class="flex items-center gap-2">
-                                <input v-model="d.rotulo" type="text" :class="[inputClass, 'min-w-0 flex-1']" placeholder="Rótulo *">
+                                <input v-model="d.rotulo" type="text" :class="[inputClass, 'min-w-0 flex-1']" placeholder="Rótulo (obrigatório)">
                                 <ConfirmarBotao :texto="`Excluir diferencial ${i + 1}?`" @confirmar="remover('destaques', i)" />
                             </div>
                             <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6rem]">
@@ -254,7 +254,7 @@ const submit = () => {
                     <div class="mt-4 space-y-3">
                         <div v-for="(a, i) in form.ambientes" :key="i" class="space-y-2 rounded-xl border border-neutral-100 p-3">
                             <div class="flex items-center gap-2">
-                                <input v-model="a.rotulo" type="text" :class="[inputClass, 'min-w-0 flex-1']" placeholder="Rótulo *">
+                                <input v-model="a.rotulo" type="text" :class="[inputClass, 'min-w-0 flex-1']" placeholder="Rótulo (obrigatório)">
                                 <ConfirmarBotao :texto="`Excluir ambiente ${i + 1}?`" @confirmar="remover('ambientes', i)" />
                             </div>
                             <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_6rem]">
@@ -281,7 +281,7 @@ const submit = () => {
 
                 <div class="mt-4 space-y-3">
                     <div v-for="(d, i) in form.detalhes" :key="i" class="flex items-center gap-2">
-                        <input v-model="d.texto" type="text" :class="[inputClass, 'min-w-0 flex-1']" placeholder="Texto *">
+                        <input v-model="d.texto" type="text" :class="[inputClass, 'min-w-0 flex-1']" placeholder="Texto (obrigatório)">
                         <input v-model.number="d.ordem" type="number" min="0" class="w-24 shrink-0 rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 transition-colors focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-600/30" placeholder="Ordem">
                         <ConfirmarBotao :texto="`Excluir detalhe ${i + 1}?`" @confirmar="remover('detalhes', i)" />
                     </div>
