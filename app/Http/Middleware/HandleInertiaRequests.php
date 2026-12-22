@@ -39,6 +39,9 @@ class HandleInertiaRequests extends Middleware
 
         return [
             ...parent::share($request),
+            'auth' => [
+                'user' => $request->user()?->only('name', 'email'),
+            ],
             'contact' => [
                 'whatsapp' => $whatsappNumber ? 'https://wa.me/'.$whatsappNumber : null,
                 'phone' => config('services.contact.phone'),
