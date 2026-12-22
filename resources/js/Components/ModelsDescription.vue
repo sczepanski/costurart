@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/vue3';
 
 import ImageCarousel from "./ImageCarousel.vue";
 import IconCard from "./IconCard.vue";
+import { iconeDe } from '../composables/useIcone.js';
 
 const props = defineProps({
     type: {
@@ -14,15 +15,17 @@ const props = defineProps({
         type: Array,
         required: true
     },
-    confianca: {
-        type: Array,
-        required: true
-    },
     defaultModel: {
         type: String,
         default: ''
     }
 });
+
+const confianca = [
+    { icon: 'Ruler', label: 'Feita sob medida' },
+    { icon: 'Wrench', label: 'Instalação inclusa' },
+    { icon: 'Clock', label: 'Resposta em até 24h' },
+];
 
 const selectedModel = ref(props.defaultModel || props.models[0]?.name || '');
 
@@ -32,10 +35,9 @@ const urlOrcamento = computed(() => `/contato?tipo=${encodeURIComponent(tipoOrca
 const currentModel = computed(() => props.models.find(m => m.name === selectedModel.value));
 const currentImages = computed(() => {
     const images = currentModel.value?.images || [];
-    // Converter array de strings para formato esperado pelo ImageCarousel
-    return images.map((src, index) => ({
-        src,
-        alt: `${currentModel.value?.title} - Imagem ${index + 1}`
+    return images.map((img, index) => ({
+        src: typeof img === 'string' ? img : img.src,
+        alt: (typeof img === 'string' ? null : img.alt) || `${currentModel.value?.title} - Imagem ${index + 1}`
     }));
 });
 
@@ -101,7 +103,7 @@ const selectModel = (modelName) => {
                                 :key="item.label"
                                 class="flex items-center gap-2.5 text-neutral-700 pr-4 first:pl-0"
                             >
-                                <component :is="item.icon" :size="20" :stroke-width="1.8" class="shrink-0 text-blue-600" aria-hidden="true" />
+                                <component :is="iconeDe(item.icon)" :size="20" :stroke-width="1.8" class="shrink-0 text-blue-600" aria-hidden="true" />
                                 <span>{{ item.label }}</span>
                             </li>
                         </ul>
@@ -133,7 +135,7 @@ const selectModel = (modelName) => {
 
                             <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-neutral-500">
                                 <li v-for="item in confianca" :key="item.label" class="flex items-center gap-1.5">
-                                    <component :is="item.icon" :size="16" :stroke-width="1.8" class="text-neutral-400" aria-hidden="true" />
+                                    <component :is="iconeDe(item.icon)" :size="16" :stroke-width="1.8" class="text-neutral-400" aria-hidden="true" />
                                     {{ item.label }}
                                 </li>
                             </ul>

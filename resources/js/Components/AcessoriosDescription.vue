@@ -3,64 +3,14 @@ import { ref } from 'vue';
 import { MessageCircle } from "lucide-vue-next";
 import { router } from "@inertiajs/vue3";
 
-import Almofadas from "../../../public/images/accesorios/almofadas.webp";
-import Deslizantes from "../../../public/images/accesorios/deslizantes.webp";
-import Entretelas from "../../../public/images/accesorios/entretelas.webp";
-import Ilhos from "../../../public/images/accesorios/ilhos.webp";
-import Kitwave from "../../../public/images/accesorios/kitwave.webp";
-import Pingentes from "../../../public/images/accesorios/pingentes.webp";
-import Tecidos from "../../../public/images/accesorios/tecidos.webp";
-import Trilhosuico from "../../../public/images/accesorios/trilhosuico.webp";
-import Varoes from "../../../public/images/accesorios/varoes.webp";
 import BaseButton from "./BaseButton.vue";
 
-const acessorios = [
-    {
-        titulo: 'Almofadas',
-        link: '/produtos/almofadas',
-        imagem: Almofadas
+defineProps({
+    acessorios: {
+        type: Array,
+        required: true,
     },
-    {
-        titulo: 'Deslizantes',
-        link: '/produtos/deslizantes',
-        imagem: Deslizantes
-    },
-    {
-        titulo: 'Entretelas',
-        link: '/produtos/entretelas',
-        imagem: Entretelas
-    },
-    {
-        titulo: 'Ilhós',
-        link: '/produtos/ilhos',
-        imagem: Ilhos
-    },
-    {
-        titulo: 'Kit Wave',
-        link: '/produtos/kitwave',
-        imagem: Kitwave
-    },
-    {
-        titulo: 'Pingentes',
-        link: '/produtos/pingentes',
-        imagem: Pingentes
-    },
-    {
-        titulo: 'Tecidos',
-        link: '/produtos/tecidos',
-        imagem: Tecidos
-    },
-    {
-        titulo: 'Trilho Suíço',
-        link: '/produtos/trilhosuico',
-        imagem: Trilhosuico
-    },
-    {
-        titulo: 'Varões',
-        link: '/produtos/varoes',
-        imagem: Varoes
-    }
-];
+});
 
 const activeTooltip = ref(null);
 

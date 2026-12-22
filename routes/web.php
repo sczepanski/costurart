@@ -1,28 +1,18 @@
 <?php
 
+use App\Http\Controllers\CatalogoController;
+use App\Http\Controllers\ContatoController;
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Home');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::get('/produtos', function () {
-    return Inertia::render('Produtos/Index');
-})->name('produtos');
+Route::get('/produtos', [CatalogoController::class, 'todos'])->name('produtos');
 
-Route::get('/cortinas', function () {
-    return Inertia::render('Cortinas');
-})->name('cortinas');
+Route::get('/cortinas', [CatalogoController::class, 'cortinas'])->name('cortinas');
 
-Route::get('/persianas', function () {
-    return Inertia::render('Persianas');
-})->name('persianas');
+Route::get('/persianas', [CatalogoController::class, 'persianas'])->name('persianas');
 
-Route::get('/acessorios', function () {
-    return Inertia::render('Acessorios');
-})->name('acessorios');
+Route::get('/acessorios', [CatalogoController::class, 'acessorios'])->name('acessorios');
 
-Route::get('/contato', function () {
-    return Inertia::render('Contato');
-})->name('contato');
+Route::get('/contato', [ContatoController::class, 'index'])->name('contato');

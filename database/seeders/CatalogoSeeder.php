@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Ambiente;
 use App\Models\Categoria;
+use App\Models\Cor;
 use App\Models\Produto;
 use App\Models\Tecido;
 use Illuminate\Database\Seeder;
@@ -13,6 +15,8 @@ class CatalogoSeeder extends Seeder
     {
         $this->criarCategorias();
         $this->criarTecidos();
+        $this->criarAmbientesECores();
+        $this->vincularTecidoCores();
         $this->criarProdutos();
     }
 
@@ -63,6 +67,50 @@ class CatalogoSeeder extends Seeder
         }
     }
 
+    private function criarAmbientesECores(): void
+    {
+        $ambientes = [
+            'Sala de estar',
+            'Quarto',
+            'Cozinha',
+            'Banheiro',
+            'Escritório / Home office',
+            'Varanda / Área externa',
+            'Quarto do bebê',
+            'Outro',
+        ];
+
+        foreach ($ambientes as $ordem => $nome) {
+            Ambiente::updateOrCreate(['nome' => $nome], ['ordem' => $ordem + 1]);
+        }
+
+        $cores = [
+            'Branco',
+            'Bege',
+            'Cinza',
+            'Azul',
+            'Verde',
+            'Rosa',
+            'Amarelo',
+            'Cru',
+            'Estampado',
+            'Outro',
+        ];
+
+        foreach ($cores as $ordem => $nome) {
+            Cor::updateOrCreate(['nome' => $nome], ['ordem' => $ordem + 1]);
+        }
+    }
+
+    private function vincularTecidoCores(): void
+    {
+        $coresIds = Cor::pluck('id');
+
+        Tecido::all()->each(function (Tecido $tecido) use ($coresIds) {
+            $tecido->cores()->sync($coresIds);
+        });
+    }
+
     private function criarProdutos(): void
     {
         $produtos = [
@@ -78,14 +126,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/prega-linho.jpg', '/images/modelos/prega-linho-veludo.jpg', '/images/modelos/prega-voil.png'],
                 'tecidos' => ['Linho', 'Voil', 'Veludo'],
                 'destaques' => [
-                    ['rotulo' => 'Volume e caimento marcado', 'icone' => 'sparkles'],
-                    ['rotulo' => 'Pode ser dupla (linho + voil)', 'icone' => 'layers'],
-                    ['rotulo' => 'Estilo clássico', 'icone' => 'crown'],
+                    ['rotulo' => 'Volume e caimento marcado', 'icone' => 'Sparkles'],
+                    ['rotulo' => 'Pode ser dupla (linho + voil)', 'icone' => 'Layers'],
+                    ['rotulo' => 'Estilo clássico', 'icone' => 'Crown'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Quarto', 'icone' => 'bed'],
-                    ['rotulo' => 'Escritório', 'icone' => 'briefcase'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Quarto', 'icone' => 'Bed'],
+                    ['rotulo' => 'Escritório', 'icone' => 'Briefcase'],
                 ],
             ],
             [
@@ -99,14 +147,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/ilhos.png'],
                 'tecidos' => ['Linho', 'Voil'],
                 'destaques' => [
-                    ['rotulo' => 'Desliza com facilidade', 'icone' => 'move-horizontal'],
-                    ['rotulo' => 'Bom controle de luz', 'icone' => 'sun'],
-                    ['rotulo' => 'Visual contemporâneo', 'icone' => 'sparkles'],
+                    ['rotulo' => 'Desliza com facilidade', 'icone' => 'MoveHorizontal'],
+                    ['rotulo' => 'Bom controle de luz', 'icone' => 'Sun'],
+                    ['rotulo' => 'Visual contemporâneo', 'icone' => 'Sparkles'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Quarto', 'icone' => 'bed'],
-                    ['rotulo' => 'Home Office', 'icone' => 'monitor'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Quarto', 'icone' => 'Bed'],
+                    ['rotulo' => 'Home Office', 'icone' => 'Monitor'],
                 ],
             ],
             [
@@ -120,13 +168,13 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/prega-voil.png'],
                 'tecidos' => ['Voil', 'Linho'],
                 'destaques' => [
-                    ['rotulo' => 'Leve e delicada', 'icone' => 'feather'],
-                    ['rotulo' => 'Luz suave e difusa', 'icone' => 'sun'],
-                    ['rotulo' => 'Ondas naturais', 'icone' => 'waves'],
+                    ['rotulo' => 'Leve e delicada', 'icone' => 'Feather'],
+                    ['rotulo' => 'Luz suave e difusa', 'icone' => 'Sun'],
+                    ['rotulo' => 'Ondas naturais', 'icone' => 'Waves'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Quarto', 'icone' => 'bed'],
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
+                    ['rotulo' => 'Quarto', 'icone' => 'Bed'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
                 ],
             ],
             [
@@ -140,14 +188,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/prega-linho.jpg'],
                 'tecidos' => ['Linho', 'Voil'],
                 'destaques' => [
-                    ['rotulo' => 'Ondas uniformes', 'icone' => 'waves'],
-                    ['rotulo' => 'Visual minimalista', 'icone' => 'sparkles'],
-                    ['rotulo' => 'Trilho especial', 'icone' => 'move-horizontal'],
+                    ['rotulo' => 'Ondas uniformes', 'icone' => 'Waves'],
+                    ['rotulo' => 'Visual minimalista', 'icone' => 'Sparkles'],
+                    ['rotulo' => 'Trilho especial', 'icone' => 'MoveHorizontal'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Escritório', 'icone' => 'briefcase'],
-                    ['rotulo' => 'Cozinha', 'icone' => 'utensils'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Escritório', 'icone' => 'Briefcase'],
+                    ['rotulo' => 'Cozinha', 'icone' => 'Utensils'],
                 ],
             ],
             [
@@ -161,14 +209,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/prega-linho-veludo.jpg'],
                 'tecidos' => ['Veludo', 'Linho'],
                 'destaques' => [
-                    ['rotulo' => 'Visual sofisticado', 'icone' => 'crown'],
-                    ['rotulo' => 'Efeito sobreposto', 'icone' => 'layers'],
-                    ['rotulo' => 'Ideal para ambientes formais', 'icone' => 'sparkles'],
+                    ['rotulo' => 'Visual sofisticado', 'icone' => 'Crown'],
+                    ['rotulo' => 'Efeito sobreposto', 'icone' => 'Layers'],
+                    ['rotulo' => 'Ideal para ambientes formais', 'icone' => 'Sparkles'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Quarto', 'icone' => 'bed'],
-                    ['rotulo' => 'Escritório', 'icone' => 'briefcase'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Quarto', 'icone' => 'Bed'],
+                    ['rotulo' => 'Escritório', 'icone' => 'Briefcase'],
                 ],
             ],
             [
@@ -182,14 +230,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/ilhos.png'],
                 'tecidos' => ['Linho', 'Veludo'],
                 'destaques' => [
-                    ['rotulo' => 'Esconde o trilho', 'icone' => 'panel-top'],
-                    ['rotulo' => 'Combina com outras cortinas', 'icone' => 'layers'],
-                    ['rotulo' => 'Acabamento superior', 'icone' => 'sparkles'],
+                    ['rotulo' => 'Esconde o trilho', 'icone' => 'PanelTop'],
+                    ['rotulo' => 'Combina com outras cortinas', 'icone' => 'Layers'],
+                    ['rotulo' => 'Acabamento superior', 'icone' => 'Sparkles'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Cozinha', 'icone' => 'utensils'],
-                    ['rotulo' => 'Escritório', 'icone' => 'briefcase'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Cozinha', 'icone' => 'Utensils'],
+                    ['rotulo' => 'Escritório', 'icone' => 'Briefcase'],
                 ],
             ],
 
@@ -205,14 +253,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/persiana-horizontal.jpg'],
                 'tecidos' => ['Alumínio', 'PVC'],
                 'destaques' => [
-                    ['rotulo' => 'Controle preciso de luz', 'icone' => 'sun'],
-                    ['rotulo' => 'Alta durabilidade', 'icone' => 'shield'],
-                    ['rotulo' => 'Fácil limpeza', 'icone' => 'sparkles'],
+                    ['rotulo' => 'Controle preciso de luz', 'icone' => 'Sun'],
+                    ['rotulo' => 'Alta durabilidade', 'icone' => 'Shield'],
+                    ['rotulo' => 'Fácil limpeza', 'icone' => 'Sparkles'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Escritório', 'icone' => 'monitor'],
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Cozinha', 'icone' => 'utensils'],
+                    ['rotulo' => 'Escritório', 'icone' => 'Monitor'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Cozinha', 'icone' => 'Utensils'],
                 ],
             ],
             [
@@ -226,14 +274,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/persiana-vertical.jpg'],
                 'tecidos' => ['Tecido', 'PVC'],
                 'destaques' => [
-                    ['rotulo' => 'Gira 180°', 'icone' => 'move-horizontal'],
-                    ['rotulo' => 'Visual moderno', 'icone' => 'waves'],
-                    ['rotulo' => 'Bom controle de luz', 'icone' => 'sun'],
+                    ['rotulo' => 'Gira 180°', 'icone' => 'MoveHorizontal'],
+                    ['rotulo' => 'Visual moderno', 'icone' => 'Waves'],
+                    ['rotulo' => 'Bom controle de luz', 'icone' => 'Sun'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Escritório', 'icone' => 'briefcase'],
-                    ['rotulo' => 'Cozinha', 'icone' => 'utensils'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Escritório', 'icone' => 'Briefcase'],
+                    ['rotulo' => 'Cozinha', 'icone' => 'Utensils'],
                 ],
             ],
             [
@@ -247,14 +295,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/persiana-rolo.jpg'],
                 'tecidos' => ['Tecido Blackout', 'Tecido Solar', 'Screen'],
                 'destaques' => [
-                    ['rotulo' => 'Blackout disponível', 'icone' => 'eye'],
-                    ['rotulo' => 'Design compacto', 'icone' => 'sparkles'],
-                    ['rotulo' => 'Controle térmico', 'icone' => 'thermometer'],
+                    ['rotulo' => 'Blackout disponível', 'icone' => 'Eye'],
+                    ['rotulo' => 'Design compacto', 'icone' => 'Sparkles'],
+                    ['rotulo' => 'Controle térmico', 'icone' => 'Thermometer'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Quarto', 'icone' => 'bed'],
-                    ['rotulo' => 'Home Office', 'icone' => 'monitor'],
-                    ['rotulo' => 'Sala de TV', 'icone' => 'sofa'],
+                    ['rotulo' => 'Quarto', 'icone' => 'Bed'],
+                    ['rotulo' => 'Home Office', 'icone' => 'Monitor'],
+                    ['rotulo' => 'Sala de TV', 'icone' => 'Sofa'],
                 ],
             ],
             [
@@ -268,14 +316,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/persiana-romana.jpg'],
                 'tecidos' => ['Tecido', 'Bambu'],
                 'destaques' => [
-                    ['rotulo' => 'Visual sofisticado', 'icone' => 'crown'],
-                    ['rotulo' => 'Lâminas empilháveis', 'icone' => 'layers'],
-                    ['rotulo' => 'Estilo único', 'icone' => 'sparkles'],
+                    ['rotulo' => 'Visual sofisticado', 'icone' => 'Crown'],
+                    ['rotulo' => 'Lâminas empilháveis', 'icone' => 'Layers'],
+                    ['rotulo' => 'Estilo único', 'icone' => 'Sparkles'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Quarto', 'icone' => 'bed'],
-                    ['rotulo' => 'Escritório', 'icone' => 'briefcase'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Quarto', 'icone' => 'Bed'],
+                    ['rotulo' => 'Escritório', 'icone' => 'Briefcase'],
                 ],
             ],
             [
@@ -289,14 +337,14 @@ class CatalogoSeeder extends Seeder
                 'imagens' => ['/images/modelos/persiana-motorizada.jpg'],
                 'tecidos' => ['Alumínio', 'Tecido'],
                 'destaques' => [
-                    ['rotulo' => 'Controle remoto', 'icone' => 'sparkles'],
-                    ['rotulo' => 'Automação disponível', 'icone' => 'crown'],
-                    ['rotulo' => 'Conforto total', 'icone' => 'shield'],
+                    ['rotulo' => 'Controle remoto', 'icone' => 'Sparkles'],
+                    ['rotulo' => 'Automação disponível', 'icone' => 'Crown'],
+                    ['rotulo' => 'Conforto total', 'icone' => 'Shield'],
                 ],
                 'ambientes' => [
-                    ['rotulo' => 'Sala de Estar', 'icone' => 'sofa'],
-                    ['rotulo' => 'Quarto', 'icone' => 'bed'],
-                    ['rotulo' => 'Home Office', 'icone' => 'monitor'],
+                    ['rotulo' => 'Sala de Estar', 'icone' => 'Sofa'],
+                    ['rotulo' => 'Quarto', 'icone' => 'Bed'],
+                    ['rotulo' => 'Home Office', 'icone' => 'Monitor'],
                 ],
             ],
 

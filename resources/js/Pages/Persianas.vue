@@ -1,12 +1,27 @@
 <script setup>
 import SiteLayout from '../Layouts/SiteLayout.vue';
-import PersianasDescription from '../Components/PersianasDescription.vue';
+import ModelsDescription from '../Components/ModelsDescription.vue';
 
 defineOptions({
     layout: SiteLayout,
 });
+
+defineProps({
+    type: {
+        type: Object,
+        required: true,
+    },
+    models: {
+        type: Array,
+        required: true,
+    },
+    defaultModel: {
+        type: String,
+        default: '',
+    },
+});
 </script>
 
 <template>
-    <PersianasDescription />
+    <ModelsDescription :type="type" :models="models" :default-model="defaultModel" />
 </template>

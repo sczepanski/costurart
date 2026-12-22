@@ -5,8 +5,15 @@ import AcessoriosDescription from '../Components/AcessoriosDescription.vue';
 defineOptions({
     layout: SiteLayout,
 });
+
+defineProps({
+    acessorios: {
+        type: Array,
+        required: true,
+    },
+});
 </script>
 
 <template>
-    <AcessoriosDescription />
+    <AcessoriosDescription :acessorios="acessorios" />
 </template>

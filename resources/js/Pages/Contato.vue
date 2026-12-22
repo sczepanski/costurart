@@ -13,52 +13,50 @@ defineOptions({
 
 const { contact, whatsappUrl } = useContact();
 
+const props = defineProps({
+    opcoes: {
+        type: Object,
+        default: () => ({ ambientes: [], tecidos: [], cores: [], tecidoCores: {}, modelos: {}, modeloTecido: {} }),
+    },
+});
+
+const ambientes = props.opcoes.ambientes;
+const tecidos = props.opcoes.tecidos;
+const cores = props.opcoes.cores;
+const tecidoCores = props.opcoes.tecidoCores;
+const modelosPorTipo = props.opcoes.modelos;
+const modeloTecido = props.opcoes.modeloTecido;
+
+const tecidosDisponiveis = (janela) => {
+    const doModelo = modeloTecido[janela.tipo]?.[janela.modelo];
+    return doModelo?.length ? doModelo : tecidos;
+};
+
+const coresDisponiveis = (janela) => {
+    const porTecido = tecidoCores[janela.tecido];
+    return porTecido?.length ? porTecido : cores;
+};
+
+const trocarModelo = (janela) => {
+    const validos = tecidosDisponiveis(janela);
+    if (janela.tecido && !validos.includes(janela.tecido)) {
+        janela.tecido = '';
+        janela.cor = '';
+    }
+};
+
+const trocarTecido = (janela) => {
+    if (janela.cor && !coresDisponiveis(janela).includes(janela.cor)) {
+        janela.cor = '';
+    }
+};
+
 const modos = [
     { id: 'contato', label: 'Contato rápido' },
     { id: 'orcamento', label: 'Solicitar orçamento' },
 ];
 
 const modo = ref('contato');
-
-const ambientes = [
-    'Sala de estar',
-    'Quarto',
-    'Cozinha',
-    'Banheiro',
-    'Escritório / Home office',
-    'Varanda / Área externa',
-    'Quarto do bebê',
-    'Outro',
-];
-
-const tecidos = [
-    'Linho',
-    'Voil',
-    'Veludo',
-    'Sarjado',
-    'Blackout',
-    'Tecido solar',
-    'Translúcido',
-    'Opaco',
-];
-
-const modelosPorTipo = {
-    Cortina: ['Prega', 'Ilhós', 'Franzido', 'Wave', 'Xale', 'Bandô'],
-    Persiana: ['Horizontal', 'Vertical', 'Rolô', 'Romana', 'Motorizada'],
-};
-
-const cores = [
-    'Branco',
-    'Bege',
-    'Cinza',
-    'Azul',
-    'Verde',
-    'Rosa',
-    'Amarelo',
-    'Cru',
-    'Estampado',
-    'Outro',
-];
 
 const contato = ref({
     nome: '',
@@ -446,7 +444,7 @@ const enviarOrcamento = () => {
                                     <div class="grid grid-cols-1 gap-4 border-t border-neutral-100 px-4 py-4 sm:grid-cols-2 md:px-5">
                                         <div>
                                             <label :for="`tipo-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Tipo *</label>
-                                            <select :id="`tipo-${index}`" v-model="janela.tipo" :class="inputClass" @change="janela.modelo = ''">
+                                            <select :id="`tipo-${index}`" v-model="janela.tipo" :class="inputClass" @change="janela.modelo = ''; janela.tecido = ''; janela.cor = ''">
                                                 <option>Cortina</option>
                                                 <option>Persiana</option>
                                             </select>
@@ -461,23 +459,23 @@ const enviarOrcamento = () => {
                                         <div class="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-3">
                                             <div>
                                                 <label :for="`modelo-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Modelo</label>
-                                                <select :id="`modelo-${index}`" v-model="janela.modelo" :class="inputClass">
+                                                <select :id="`modelo-${index}`" v-model="janela.modelo" :class="inputClass" @change="trocarModelo(janela)">
                                                     <option value="" disabled>Selecione...</option>
                                                     <option v-for="m in modelosPorTipo[janela.tipo]" :key="m" :value="m">{{ m }}</option>
                                                 </select>
                                             </div>
                                             <div>
                                                 <label :for="`tecido-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Tecido</label>
-                                                <select :id="`tecido-${index}`" v-model="janela.tecido" :class="inputClass">
+                                                <select :id="`tecido-${index}`" v-model="janela.tecido" :class="inputClass" @change="trocarTecido(janela)">
                                                     <option value="" disabled>Selecione...</option>
-                                                    <option v-for="t in tecidos" :key="t" :value="t">{{ t }}</option>
+                                                    <option v-for="t in tecidosDisponiveis(janela)" :key="t" :value="t">{{ t }}</option>
                                                 </select>
                                             </div>
                                             <div>
                                                 <label :for="`cor-${index}`" class="mb-1.5 block text-sm font-medium text-neutral-700">Cor</label>
                                                 <select :id="`cor-${index}`" v-model="janela.cor" :class="inputClass">
                                                     <option value="" disabled>Selecione...</option>
-                                                    <option v-for="c in cores" :key="c" :value="c">{{ c }}</option>
+                                                    <option v-for="c in coresDisponiveis(janela)" :key="c" :value="c">{{ c }}</option>
                                                 </select>
                                             </div>
                                         </div>

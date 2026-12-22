@@ -27,4 +27,9 @@ class Tecido extends Model
     {
         return $this->belongsToMany(Produto::class, 'produto_tecido');
     }
+
+    public function cores(): BelongsToMany
+    {
+        return $this->belongsToMany(Cor::class, 'tecido_cor')->orderBy('ordem');
+    }
 }
