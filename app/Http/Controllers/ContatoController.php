@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\MensagemContato;
 use App\Models\Orcamento;
+use App\Notifications\NovaMensagemNotification;
+use App\Notifications\NovoOrcamentoNotification;
 use App\Services\Catalogo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,7 +36,9 @@ class ContatoController extends Controller
             'mensagem' => ['required', 'string', 'max:5000'],
         ]);
 
-        MensagemContato::create($dados);
+        $mensagem = MensagemContato::create($dados);
+
+        $this->notificarLead(new NovaMensagemNotification($mensagem));
 
         return back();
     }
@@ -68,6 +74,18 @@ class ContatoController extends Controller
             $orcamento->itens()->create($item);
         }
 
+        $this->notificarLead(new NovoOrcamentoNotification($orcamento->load('itens')));
+
         return back();
+    }
+
+    private function notificarLead($notification): void
+    {
+        try {
+            Notification::route('mail', config('services.lead_notification_email'))
+                ->notify($notification);
+        } catch (\Throwable $e) {
+            Log::warning('Falha ao notificar lead por e-mail', ['erro' => $e->getMessage()]);
+        }
     }
 }

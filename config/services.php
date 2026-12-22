@@ -45,4 +45,6 @@ return [
         'address' => env('CONTACT_ADDRESS'),
     ],
 
+    'lead_notification_email' => env('LEAD_NOTIFICATION_EMAIL', env('ADMIN_EMAIL', 'admin@costurart.com')),
+
 ];

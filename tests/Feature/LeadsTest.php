@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\MensagemContato;
 use App\Models\Orcamento;
+use App\Notifications\NovaMensagemNotification;
+use App\Notifications\NovoOrcamentoNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class LeadsTest extends TestCase
@@ -27,6 +30,52 @@ class LeadsTest extends TestCase
             'whatsapp' => '(47) 99999-9999',
             'email' => 'maria@email.com',
         ]);
+    }
+
+    public function test_contato_notifica_por_email(): void
+    {
+        Notification::fake();
+
+        $this->from('/contato')
+            ->post('/contato', [
+                'nome' => 'Maria Silva',
+                'whatsapp' => '(47) 99999-9999',
+                'mensagem' => 'Quero um orçamento.',
+            ])
+            ->assertRedirect('/contato');
+
+        Notification::assertSentOnDemand(NovaMensagemNotification::class);
+    }
+
+    public function test_contato_nao_notifica_quando_honeypot_preenchido(): void
+    {
+        Notification::fake();
+
+        $this->from('/contato')
+            ->post('/contato', [
+                'nome' => 'Bot',
+                'whatsapp' => '000',
+                'mensagem' => 'spam',
+                'website' => 'http://spam.com',
+            ])
+            ->assertRedirect('/contato');
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_orcamento_notifica_por_email(): void
+    {
+        Notification::fake();
+
+        $this->from('/contato')
+            ->post('/orcamento', [
+                'nome' => 'João Souza',
+                'whatsapp' => '(47) 98888-8888',
+                'itens' => [['tipo' => 'Cortina', 'quantidade' => 1]],
+            ])
+            ->assertRedirect('/contato');
+
+        Notification::assertSentOnDemand(NovoOrcamentoNotification::class);
     }
 
     public function test_contato_exige_campos_obrigatorios(): void
