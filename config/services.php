@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'number' => env('WHATSAPP_NUMBER'),
+    ],
+
+    'contact' => [
+        'phone' => env('CONTACT_PHONE'),
+        'email' => env('CONTACT_EMAIL'),
+        'address' => env('CONTACT_ADDRESS'),
+    ],
+
 ];

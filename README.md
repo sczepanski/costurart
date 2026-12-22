@@ -1,58 +1,140 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Costurart
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Site institucional da **Costurart**, loja de cortinas, persianas e acessórios. O cliente navega pelos modelos e categorias e converte o interesse em contato via **WhatsApp**.
 
-## About Laravel
+## Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Backend:** Laravel 13 (PHP 8.5)
+- **Frontend:** Inertia.js + Vue 3 + Tailwind CSS 4
+- **Ícones:** lucide-vue-next
+- **Banco de dados:** MySQL via Laravel Sail (`compose.yaml`)
+- **Testes:** PHPUnit 12
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Estrutura do frontend
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+resources/js/
+├── app.js                  # bootstrap do Inertia
+├── composables/
+│   └── useContact.js       # acesso aos dados de contato/WhatsApp compartilhados
+├── Layouts/
+│   ├── SiteLayout.vue      # header (menu desktop/mobile) + footer
+│   └── SiteFooter.vue
+├── Components/             # seções e componentes reutilizáveis
+│   ├── HeroBanner.vue
+│   ├── ProductCategorySection.vue
+│   ├── ModelsGallery.vue
+│   ├── ModelsDescription.vue      # vitrine interativa de modelos (abas + carrossel)
+│   ├── CortinasDescription.vue    # dados dos modelos de cortinas
+│   ├── PersianasDescription.vue   # dados dos modelos de persianas
+│   ├── AcessoriosDescription.vue  # grade de acessórios + modal → WhatsApp
+│   └── BaseButton.vue, ImageCarousel.vue, IconCard.vue, ...
+└── Pages/
+    ├── Home.vue            # landing page
+    ├── Produtos/Index.vue  # visão geral das 3 categorias
+    ├── Cortinas.vue        # página dedicada
+    ├── Persianas.vue       # página dedicada
+    └── Acessorios.vue      # página dedicada
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Rotas
 
-## Contributing
+| Rota          | Página                | Nome        |
+| ------------- | --------------------- | ----------- |
+| `/`           | `Home`                | `home`      |
+| `/produtos`   | `Produtos/Index`      | `produtos`  |
+| `/cortinas`   | `Cortinas`            | `cortinas`  |
+| `/persianas`  | `Persianas`           | `persianas` |
+| `/acessorios` | `Acessorios`          | `acessorios`|
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Contato e WhatsApp
 
-## Code of Conduct
+Os dados de contato **não ficam hardcoded** no frontend. Eles são configurados via `.env`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```env
+WHATSAPP_NUMBER=5511999999999   # só números, com DDI+DDD
+CONTACT_PHONE="(11) 99999-9999"
+CONTACT_EMAIL="contato@costurart.com.br"
+CONTACT_ADDRESS="Endereço da loja"
+```
 
-## Security Vulnerabilities
+O backend (`config/services.php`) expõe esses valores e o middleware `HandleInertiaRequests` compartilha a prop `contact` com todas as páginas:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```php
+'contact' => [
+    'whatsapp' => 'https://wa.me/5511999999999', // null se não configurado
+    'phone'    => '(11) 99999-9999',
+    'email'    => 'contato@costurart.com.br',
+    'address'  => 'Endereço da loja',
+]
+```
 
-## License
+No frontend, use o composable `useContact()`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```js
+import { useContact } from '../composables/useContact.js';
+
+const { contact, whatsappUrl } = useContact();
+// whatsappUrl()           -> 'https://wa.me/...' (ou null)
+// whatsappUrl('Olá!')     -> URL já com ?text= codificado
+```
+
+## Como rodar
+
+O projeto roda com **Laravel Sail** (Docker): PHP 8.5 + MySQL 8.4, com as portas `80` (app) e `5173` (Vite) expostas.
+
+```bash
+# Subir os containers (app + mysql)
+./vendor/bin/sail up -d
+
+# Preparar o banco (primeira vez)
+./vendor/bin/sail artisan migrate
+
+# Frontend em modo dev (rode no host, fora do container)
+npm run dev
+```
+
+Acesse `http://localhost` — o Vite faz hot reload via `http://localhost:5173`.
+
+### Comandos úteis
+
+Todo comando artisan/composer/pint/teste roda **dentro do container** via `sail`:
+
+```bash
+./vendor/bin/sail artisan route:list
+./vendor/bin/sail artisan test
+./vendor/bin/sail pint            # formatar PHP
+./vendor/bin/sail composer require pacote
+./vendor/bin/sail down            # parar os containers
+./vendor/bin/sail logs            # logs
+```
+
+Comandos de frontend (`npm`/`vite`) rodam **no host**, pois o Node não está na imagem do Sail:
+
+```bash
+npm run dev      # servidor Vite com HMR
+npm run build    # build de produção em public/build
+```
+
+### Variáveis relevantes do `.env`
+
+```env
+APP_PORT=80            # porta HTTP do app
+VITE_PORT=5173         # porta do Vite
+FORWARD_DB_PORT=3306   # porta do MySQL exposta no host
+WHATSAPP_NUMBER=...    # ver seção "Contato e WhatsApp"
+```
+
+## Convenções
+
+- Componentes Vue em `<script setup>`, estilo Tailwind utilitário
+- Cores do tema definidas em `resources/css/app.css` (`primary`, `success`, `danger`, etc.)
+- Navegação entre páginas sempre via `<Link>` do Inertia; links externos abrem com `target="_blank" rel="noopener noreferrer"`
+- Âncoras da home (`#cortinas`, `#persianas`, `#modelos`, `#sobre`) são referenciadas como `/#ancora`
+
+## Pendências conhecidas
+
+- Conteúdo (modelos, imagens, textos) ainda estático nos componentes — candidato a migrar para banco de dados
+- Algumas imagens de persianas referenciadas em `PersianasDescription.vue` ainda não existem em `public/images/modelos/`
+- Sem formulário de orçamento — conversão hoje é 100% via WhatsApp
+- Sem SEO por página (title/meta) e sem painel administrativo

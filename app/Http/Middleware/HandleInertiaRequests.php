@@ -35,9 +35,16 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $whatsappNumber = config('services.whatsapp.number');
+
         return [
             ...parent::share($request),
-            //
+            'contact' => [
+                'whatsapp' => $whatsappNumber ? 'https://wa.me/'.$whatsappNumber : null,
+                'phone' => config('services.contact.phone'),
+                'email' => config('services.contact.email'),
+                'address' => config('services.contact.address'),
+            ],
         ];
     }
 }
