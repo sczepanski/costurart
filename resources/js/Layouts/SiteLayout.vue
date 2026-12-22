@@ -12,6 +12,7 @@ const { whatsappUrl } = useContact()
 const links = [
     { label: 'Início', to: '/' },
     { label: 'Produtos', to: '/produtos' },
+    { label: 'Galeria', to: '/galeria' },
     { label: 'Contato', to: '/contato' },
 ]
 
@@ -29,7 +30,7 @@ const estaAtivo = (link) => {
             <div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
                 <Link
                     href="/"
-                    class="flex items-center gap-1.5 text-xl font-semibold tracking-tight text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
+                    class="flex items-center gap-1.5 font-pacifico text-2xl text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
                 >
                     <span class="text-sm text-primary-600" aria-hidden="true">✦</span>
                     Costurart
@@ -99,7 +100,11 @@ const estaAtivo = (link) => {
         </header>
 
         <main>
-            <slot />
+            <Transition name="pagina" mode="out-in">
+                <div :key="page.component">
+                    <slot />
+                </div>
+            </Transition>
         </main>
 
         <SiteFooter />

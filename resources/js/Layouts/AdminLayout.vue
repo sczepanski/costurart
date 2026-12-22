@@ -120,7 +120,11 @@ const sair = () => router.post('/admin/logout');
             </header>
 
             <main class="flex-1 p-6">
-                <slot />
+                <Transition name="pagina" mode="out-in">
+                    <div :key="page.component">
+                        <slot />
+                    </div>
+                </Transition>
             </main>
         </div>
 

@@ -110,6 +110,37 @@ class Catalogo
     }
 
     /**
+     * Mostruário: todos os produtos ativos com fotos para a página /produtos.
+     */
+    public static function mostruario(): array
+    {
+        return Produto::where('ativo', true)
+            ->whereHas('categoria', fn ($q) => $q->where('ativo', true))
+            ->with(['categoria', 'imagens', 'tecidos', 'ambientes'])
+            ->orderBy('ordem')
+            ->get()
+            ->map(fn (Produto $produto) => [
+                'id' => $produto->id,
+                'nome' => $produto->nome,
+                'titulo' => $produto->titulo,
+                'categoria' => $produto->categoria->nome,
+                'categoriaSlug' => $produto->categoria->slug,
+                'imagem' => $produto->imagens->first()?->url,
+                'imagens' => $produto->imagens->map(fn (ProdutoImagem $i) => [
+                    'src' => $i->url,
+                    'alt' => $i->alt ?? $produto->titulo,
+                ])->all(),
+                'descricao' => $produto->descricao,
+                'textoAdicional' => $produto->texto_adicional,
+                'tecidos' => $produto->tecidos->pluck('nome')->all(),
+                'ambientes' => $produto->ambientes->pluck('rotulo')->all(),
+            ])
+            ->filter(fn ($produto) => $produto['imagem'])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Itens da galeria da home (ModelsGallery).
      */
     public static function galeria(): array

@@ -20,6 +20,11 @@
 </head>
 
 <body class="antialiased">
+    <div id="loader-inicial" aria-hidden="true">
+        <div class="loader-spinner"></div>
+        <p class="loader-nome">Costurart</p>
+    </div>
+
     @inertia
 </body>
 

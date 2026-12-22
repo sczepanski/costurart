@@ -26,6 +26,11 @@ class RotasPublicasTest extends TestCase
         $this->get('/produtos')->assertOk();
     }
 
+    public function test_galeria_responde_com_sucesso(): void
+    {
+        $this->get('/galeria')->assertOk();
+    }
+
     public function test_contato_responde_com_sucesso(): void
     {
         $this->get('/contato')->assertOk();

@@ -9,12 +9,17 @@ use App\Http\Controllers\Admin\ProdutoController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\ContatoController;
 use App\Http\Controllers\HomeController;
+use App\Services\Catalogo;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/produtos', [CatalogoController::class, 'todos'])->name('produtos');
+
+Route::get('/galeria', fn () => Inertia::render('Galeria', [
+    'produtos' => Catalogo::mostruario(),
+]))->name('galeria');
 
 Route::get('/contato', [ContatoController::class, 'index'])->name('contato');
 
@@ -25,7 +30,7 @@ Route::get('/robots.txt', function () {
 })->name('robots');
 
 Route::get('/sitemap.xml', function () {
-    $urls = ['/', '/produtos', '/contato', '/politica-de-privacidade'];
+    $urls = ['/', '/produtos', '/galeria', '/contato', '/politica-de-privacidade'];
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'
         .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         .collect($urls)->map(fn ($url) => '<url><loc>'.e(url($url)).'</loc><changefreq>weekly</changefreq></url>')->implode('')

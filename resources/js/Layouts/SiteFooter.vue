@@ -7,6 +7,7 @@ const { contact } = usePage().props;
 const links = [
     { label: 'Início', href: '/' },
     { label: 'Produtos', href: '/produtos' },
+    { label: 'Galeria', href: '/galeria' },
     { label: 'Cortinas', href: '/#cortinas' },
     { label: 'Persianas', href: '/#persianas' },
     { label: 'Modelos', href: '/#modelos' },
@@ -21,7 +22,7 @@ const links = [
 
             <!-- Identidade da loja -->
             <div>
-                <Link href="/" class="text-xl font-bold tracking-wide">
+                <Link href="/" class="font-pacifico text-2xl text-white">
                     Costurart
                 </Link>
 
