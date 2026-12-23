@@ -1,6 +1,6 @@
 <script setup>
-import { useForm } from '@inertiajs/vue3';
-import { Store } from 'lucide-vue-next';
+import { Link, useForm } from '@inertiajs/vue3';
+import { ArrowLeft } from 'lucide-vue-next';
 
 const form = useForm({
     email: '',
@@ -14,11 +14,12 @@ const submit = () => form.post('/admin/login');
 </script>
 
 <template>
-    <div class="flex min-h-screen items-center justify-center bg-neutral-100 px-6">
-        <div class="card w-full max-w-sm p-8 shadow-sm">
-            <div class="mb-6 flex items-center gap-2">
-                <Store :size="22" class="text-primary-600" aria-hidden="true" />
-                <h1 class="text-xl font-semibold text-neutral-800">Costurart Admin</h1>
+    <div class="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-primary-50 via-white to-neutral-100 px-6">
+        <div class="card w-full max-w-sm p-8 shadow-lg shadow-primary-900/5">
+            <div class="mb-8 flex flex-col items-center text-center">
+                <img :src="'/apple-touch-icon.png'" alt="Costurart" class="mb-4 size-16 rounded-2xl shadow-md">
+                <p class="font-pacifico text-3xl text-neutral-900">Costurart</p>
+                <p class="mt-1 text-xs font-medium tracking-widest text-neutral-400 uppercase">Painel administrativo</p>
             </div>
 
             <form class="space-y-4" @submit.prevent="submit">
@@ -48,5 +49,10 @@ const submit = () => form.post('/admin/login');
                 </button>
             </form>
         </div>
+
+        <Link href="/" class="mt-6 inline-flex items-center gap-1.5 text-sm text-neutral-500 transition hover:text-primary-600">
+            <ArrowLeft :size="15" aria-hidden="true" />
+            Voltar ao site
+        </Link>
     </div>
 </template>

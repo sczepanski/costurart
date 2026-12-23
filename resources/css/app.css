@@ -296,7 +296,7 @@ html {
     /* ===== Utilitários de UI (admin e formulários) ===== */
 
     .card {
-        @apply rounded-2xl border border-neutral-200 bg-white;
+        @apply rounded-2xl border border-primary-100 bg-white shadow-sm shadow-primary-900/[0.04];
     }
 
     .label {
@@ -352,7 +352,7 @@ html {
     }
 
     .chip-inativo {
-        @apply border-neutral-300 text-neutral-600 transition-colors hover:border-primary-400;
+        @apply border-primary-200 bg-white text-primary-700 transition-colors hover:border-primary-400;
     }
 
     .badge {
@@ -360,7 +360,7 @@ html {
     }
 
     .tabela-cabecalho {
-        @apply border-b border-neutral-200 bg-neutral-50 text-left text-xs font-semibold uppercase tracking-wide text-neutral-500;
+        @apply border-b border-primary-100 bg-primary-50/70 text-left text-xs font-semibold uppercase tracking-wide text-primary-800;
     }
 
     .tabela-vazia {
