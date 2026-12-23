@@ -7,6 +7,7 @@ use App\Models\Orcamento;
 use App\Notifications\NovaMensagemNotification;
 use App\Notifications\NovoOrcamentoNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -166,6 +167,59 @@ class LeadsTest extends TestCase
             ->assertRedirect('/contato');
 
         $this->assertDatabaseCount('orcamentos', 0);
+    }
+
+    public function test_contato_rejeita_quando_turnstile_falha(): void
+    {
+        config()->set('services.turnstile.secret_key', 'segredo-teste');
+        Http::fake([
+            'challenges.cloudflare.com/*' => Http::response(['success' => false]),
+        ]);
+
+        $this->from('/contato')
+            ->post('/contato', [
+                'nome' => 'Bot',
+                'whatsapp' => '000',
+                'mensagem' => 'spam',
+                'cf-turnstile-response' => 'token-invalido',
+            ])
+            ->assertSessionHasErrors('turnstile');
+
+        $this->assertDatabaseCount('mensagens_contato', 0);
+    }
+
+    public function test_contato_exige_token_turnstile_quando_configurado(): void
+    {
+        config()->set('services.turnstile.secret_key', 'segredo-teste');
+
+        $this->from('/contato')
+            ->post('/contato', [
+                'nome' => 'Sem token',
+                'whatsapp' => '(47) 99999-9999',
+                'mensagem' => 'Olá',
+            ])
+            ->assertSessionHasErrors('turnstile');
+
+        $this->assertDatabaseCount('mensagens_contato', 0);
+    }
+
+    public function test_contato_aceita_quando_turnstile_aprova(): void
+    {
+        config()->set('services.turnstile.secret_key', 'segredo-teste');
+        Http::fake([
+            'challenges.cloudflare.com/*' => Http::response(['success' => true]),
+        ]);
+
+        $this->from('/contato')
+            ->post('/contato', [
+                'nome' => 'Maria',
+                'whatsapp' => '(47) 99999-9999',
+                'mensagem' => 'Olá',
+                'cf-turnstile-response' => 'token-valido',
+            ])
+            ->assertSessionDoesntHaveErrors();
+
+        $this->assertDatabaseHas('mensagens_contato', ['nome' => 'Maria']);
     }
 
     public function test_endpoint_tem_rate_limit(): void

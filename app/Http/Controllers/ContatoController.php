@@ -9,6 +9,7 @@ use App\Notifications\NovoOrcamentoNotification;
 use App\Services\Catalogo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
@@ -20,6 +21,7 @@ class ContatoController extends Controller
     {
         return Inertia::render('Contato', [
             'opcoes' => Catalogo::opcoesFormulario(),
+            'turnstileSiteKey' => config('services.turnstile.site_key'),
         ]);
     }
 
@@ -27,6 +29,10 @@ class ContatoController extends Controller
     {
         if ($request->filled('website')) {
             return back();
+        }
+
+        if (! $this->verificarTurnstile($request)) {
+            return back()->withErrors(['turnstile' => 'Não foi possível confirmar que você não é um robô. Tente novamente.']);
         }
 
         $dados = $request->validate([
@@ -47,6 +53,10 @@ class ContatoController extends Controller
     {
         if ($request->filled('website')) {
             return back();
+        }
+
+        if (! $this->verificarTurnstile($request)) {
+            return back()->withErrors(['turnstile' => 'Não foi possível confirmar que você não é um robô. Tente novamente.']);
         }
 
         $dados = $request->validate([
@@ -77,6 +87,38 @@ class ContatoController extends Controller
         $this->notificarLead(new NovoOrcamentoNotification($orcamento->load('itens')));
 
         return back();
+    }
+
+    private function verificarTurnstile(Request $request): bool
+    {
+        $secret = config('services.turnstile.secret_key');
+
+        if (! $secret) {
+            return true;
+        }
+
+        $token = $request->input('cf-turnstile-response');
+
+        if (! $token) {
+            return false;
+        }
+
+        try {
+            $resposta = Http::asForm()->timeout(5)->post(
+                'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+                [
+                    'secret' => $secret,
+                    'response' => $token,
+                    'remoteip' => $request->ip(),
+                ]
+            );
+
+            return (bool) $resposta->json('success');
+        } catch (\Throwable $e) {
+            Log::warning('Falha ao verificar Turnstile', ['erro' => $e->getMessage()]);
+
+            return true;
+        }
     }
 
     private function notificarLead($notification): void

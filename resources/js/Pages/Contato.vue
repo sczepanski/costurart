@@ -1,7 +1,7 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { Check, ChevronDown, Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Phone, Plus, Send, Trash2 } from 'lucide-vue-next';
+import { Check, ChevronDown, Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Phone, Plus, Send, Share2, Trash2 } from 'lucide-vue-next';
 
 import SiteLayout from '../Layouts/SiteLayout.vue';
 import SeoHead from '../Components/SeoHead.vue';
@@ -20,6 +20,7 @@ const props = defineProps({
         type: Object,
         default: () => ({ ambientes: [], tecidos: [], cores: [], tecidoCores: {}, modelos: {}, modeloTecido: {} }),
     },
+    turnstileSiteKey: { type: String, default: '' },
 });
 
 const ambientes = props.opcoes.ambientes;
@@ -274,26 +275,72 @@ const abrirWhatsApp = (mensagem) => {
 
 onMounted(() => {
     restaurarRascunho();
+    carregarTurnstile();
     document.addEventListener('visibilitychange', aoMudarVisibilidade);
     window.addEventListener('focus', aoMudarVisibilidade);
 });
 
 onBeforeUnmount(() => {
+    if (widgetTurnstile !== null && window.turnstile) {
+        window.turnstile.remove(widgetTurnstile);
+    }
     document.removeEventListener('visibilitychange', aoMudarVisibilidade);
     window.removeEventListener('focus', aoMudarVisibilidade);
     clearTimeout(avisoTimeout);
 });
 
 const registrar = (url, dados, opcoes = {}) => {
+    const { onSuccess, onError, ...resto } = opcoes;
     router.post(url, dados, {
         preserveState: true,
         preserveScroll: true,
-        ...opcoes,
+        ...resto,
+        onSuccess: (page) => {
+            resetTurnstile();
+            onSuccess?.(page);
+        },
+        onError: (errors) => {
+            resetTurnstile();
+            onError?.(errors);
+        },
     });
 };
 
+// Cloudflare Turnstile (anti-spam) — widget único compartilhado entre os formulários
+const turnstileToken = ref('');
+const elTurnstile = ref(null);
+const erros = computed(() => usePage().props.errors ?? {});
+let widgetTurnstile = null;
+
+const resetTurnstile = () => {
+    turnstileToken.value = '';
+    if (widgetTurnstile !== null && window.turnstile) {
+        window.turnstile.reset(widgetTurnstile);
+    }
+};
+
+const renderTurnstile = () => {
+    if (!props.turnstileSiteKey || !window.turnstile || !elTurnstile.value) return;
+    widgetTurnstile = window.turnstile.render(elTurnstile.value, {
+        sitekey: props.turnstileSiteKey,
+        callback: (token) => { turnstileToken.value = token; },
+        'expired-callback': () => { turnstileToken.value = ''; },
+        'error-callback': () => { turnstileToken.value = ''; },
+    });
+};
+
+const carregarTurnstile = () => {
+    if (!props.turnstileSiteKey || window.turnstile) return;
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = () => nextTick(renderTurnstile);
+    document.head.appendChild(script);
+};
+
 const enviarContato = () => {
-    registrar('/contato', { ...contato.value });
+    registrar('/contato', { ...contato.value, 'cf-turnstile-response': turnstileToken.value });
 
     const linhas = [
         `Olá! Meu nome é ${contato.value.nome}.`,
@@ -310,6 +357,7 @@ const enviarContato = () => {
 const enviarOrcamento = () => {
     registrar('/orcamento', {
         ...orcamento.value,
+        'cf-turnstile-response': turnstileToken.value,
         itens: itens.value.map(({ aberto, ...janela }) => ({
             ...janela,
             quantidade: quantidadeJanela(janela),
@@ -431,27 +479,29 @@ const enviarOrcamento = () => {
                                 </div>
                             </li>
                             <li v-if="contact?.instagram || contact?.facebook" class="flex items-center gap-3">
-                                <Instagram :size="20" class="shrink-0 text-primary-600" aria-hidden="true" />
+                                <Share2 :size="20" class="shrink-0 text-primary-600" aria-hidden="true" />
                                 <div>
                                     <p class="text-sm text-neutral-400">Redes sociais</p>
-                                    <div class="flex gap-4">
+                                    <div class="flex gap-2 pt-1">
                                         <a
                                             v-if="contact.instagram"
                                             :href="contact.instagram"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="font-medium text-neutral-800 hover:text-primary-600"
+                                            aria-label="Instagram da Costurart"
+                                            class="rounded-full border border-neutral-300 p-2 text-neutral-500 transition-colors hover:border-primary-500 hover:text-primary-600"
                                         >
-                                            Instagram
+                                            <Instagram :size="16" aria-hidden="true" />
                                         </a>
                                         <a
                                             v-if="contact.facebook"
                                             :href="contact.facebook"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="font-medium text-neutral-800 hover:text-primary-600"
+                                            aria-label="Facebook da Costurart"
+                                            class="rounded-full border border-neutral-300 p-2 text-neutral-500 transition-colors hover:border-primary-500 hover:text-primary-600"
                                         >
-                                            Facebook
+                                            <Facebook :size="16" aria-hidden="true" />
                                         </a>
                                     </div>
                                 </div>
@@ -708,6 +758,11 @@ const enviarOrcamento = () => {
                             Solicitar orçamento pelo WhatsApp
                         </BaseButton>
                     </form>
+
+                    <div v-if="turnstileSiteKey" class="mt-4">
+                        <div ref="elTurnstile" class="flex justify-center"></div>
+                        <p v-if="erros.turnstile" class="mt-2 text-center text-sm text-red-600">{{ erros.turnstile }}</p>
+                    </div>
 
                     <p class="mt-3 text-center text-xs text-neutral-400">
                         Ao enviar, você será direcionado ao WhatsApp da loja com a mensagem pronta.
