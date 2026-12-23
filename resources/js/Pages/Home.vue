@@ -64,7 +64,7 @@ const jsonLd = computed(() => JSON.stringify({
         description="Cortinas, persianas, tecidos e acessórios feitos sob medida para o seu espaço. Solicite seu orçamento pelo WhatsApp."
         path="/"
     />
-    <script type="application/ld+json" v-text="jsonLd" />
+<!--    <script type="application/ld+json" v-text="jsonLd" />-->
 
     <HeroBanner
         :title="heroTitle"

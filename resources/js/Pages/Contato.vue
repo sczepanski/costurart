@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { Check, ChevronDown, Mail, MapPin, MessageCircle, Phone, Plus, Send, Trash2 } from 'lucide-vue-next';
+import { Check, ChevronDown, Clock, Facebook, Instagram, Mail, MapPin, MessageCircle, Phone, Plus, Send, Trash2 } from 'lucide-vue-next';
 
 import SiteLayout from '../Layouts/SiteLayout.vue';
 import SeoHead from '../Components/SeoHead.vue';
@@ -405,7 +405,55 @@ const enviarOrcamento = () => {
                                 <MapPin :size="20" class="shrink-0 text-primary-600" aria-hidden="true" />
                                 <div>
                                     <p class="text-sm text-neutral-400">Endereço</p>
-                                    <p class="font-medium text-neutral-800">{{ contact.address }}</p>
+                                    <a
+                                        v-if="contact.maps"
+                                        :href="contact.maps"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="font-medium text-neutral-800 hover:text-primary-600"
+                                    >
+                                        {{ contact.address }}
+                                    </a>
+                                    <p v-else class="font-medium text-neutral-800">{{ contact.address }}</p>
+                                </div>
+                            </li>
+                            <li v-if="contact?.hours?.length" class="flex items-center gap-3">
+                                <Clock :size="20" class="shrink-0 text-primary-600" aria-hidden="true" />
+                                <div>
+                                    <p class="text-sm text-neutral-400">Horário de atendimento</p>
+                                    <p
+                                        v-for="linha in contact.hours"
+                                        :key="linha"
+                                        class="font-medium text-neutral-800"
+                                    >
+                                        {{ linha }}
+                                    </p>
+                                </div>
+                            </li>
+                            <li v-if="contact?.instagram || contact?.facebook" class="flex items-center gap-3">
+                                <Instagram :size="20" class="shrink-0 text-primary-600" aria-hidden="true" />
+                                <div>
+                                    <p class="text-sm text-neutral-400">Redes sociais</p>
+                                    <div class="flex gap-4">
+                                        <a
+                                            v-if="contact.instagram"
+                                            :href="contact.instagram"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="font-medium text-neutral-800 hover:text-primary-600"
+                                        >
+                                            Instagram
+                                        </a>
+                                        <a
+                                            v-if="contact.facebook"
+                                            :href="contact.facebook"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="font-medium text-neutral-800 hover:text-primary-600"
+                                        >
+                                            Facebook
+                                        </a>
+                                    </div>
                                 </div>
                             </li>
                         </ul>

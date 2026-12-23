@@ -50,6 +50,10 @@ class HandleInertiaRequests extends Middleware
                 'phone' => config('services.contact.phone'),
                 'email' => config('services.contact.email'),
                 'address' => config('services.contact.address'),
+                'hours' => config('services.contact.hours'),
+                'instagram' => config('services.contact.instagram'),
+                'facebook' => config('services.contact.facebook'),
+                'maps' => config('services.contact.maps'),
             ],
         ];
     }

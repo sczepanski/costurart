@@ -112,6 +112,9 @@ if (contact?.whatsapp) canais.push(`WhatsApp: ${contact.whatsapp.replace(/^https
 if (contact?.phone) canais.push(`Telefone: ${contact.phone}`);
 if (contact?.email) canais.push(`E-mail: ${contact.email}`);
 if (contact?.address) canais.push(`Endereço: ${contact.address}`);
+(contact?.hours ?? []).forEach((linha) => canais.push(`Horário: ${linha}`));
+if (contact?.instagram) canais.push('Instagram: instagram.com/costurartmafra');
+if (contact?.facebook) canais.push('Facebook: facebook.com/costurartcortinasepersianas');
 </script>
 
 <template>

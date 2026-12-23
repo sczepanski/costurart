@@ -1,5 +1,6 @@
 <script setup>
 import { Link, usePage } from '@inertiajs/vue3';
+import { Clock, Facebook, Instagram, MapPin } from 'lucide-vue-next';
 
 const anoAtual = new Date().getFullYear();
 const { contact } = usePage().props;
@@ -59,7 +60,48 @@ const links = [
                 <div class="mt-4 space-y-3 text-sm text-neutral-400">
                     <p v-if="contact?.phone">Telefone: {{ contact.phone }}</p>
                     <p v-if="contact?.email">E-mail: {{ contact.email }}</p>
-                    <p v-if="contact?.address">{{ contact.address }}</p>
+                    <a
+                        v-if="contact?.address"
+                        :href="contact.maps || undefined"
+                        :target="contact.maps ? '_blank' : undefined"
+                        :rel="contact.maps ? 'noopener noreferrer' : undefined"
+                        class="flex items-start gap-2 transition-colors hover:text-white"
+                    >
+                        <MapPin :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
+                        <span>{{ contact.address }}</span>
+                    </a>
+                    <div v-if="contact?.hours?.length" class="space-y-1">
+                        <p
+                            v-for="linha in contact.hours"
+                            :key="linha"
+                            class="flex items-start gap-2"
+                        >
+                            <Clock :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
+                            <span>{{ linha }}</span>
+                        </p>
+                    </div>
+                    <div v-if="contact?.instagram || contact?.facebook" class="flex gap-3 pt-1">
+                        <a
+                            v-if="contact.instagram"
+                            :href="contact.instagram"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Instagram da Costurart"
+                            class="rounded-full border border-white/20 p-2 transition-colors hover:border-white/50 hover:text-white"
+                        >
+                            <Instagram :size="16" aria-hidden="true" />
+                        </a>
+                        <a
+                            v-if="contact.facebook"
+                            :href="contact.facebook"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Facebook da Costurart"
+                            class="rounded-full border border-white/20 p-2 transition-colors hover:border-white/50 hover:text-white"
+                        >
+                            <Facebook :size="16" aria-hidden="true" />
+                        </a>
+                    </div>
                 </div>
             </div>
 

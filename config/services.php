@@ -43,6 +43,10 @@ return [
         'phone' => env('CONTACT_PHONE'),
         'email' => env('CONTACT_EMAIL'),
         'address' => env('CONTACT_ADDRESS'),
+        'hours' => array_values(array_filter(array_map('trim', explode('|', env('CONTACT_HOURS', ''))))),
+        'instagram' => env('CONTACT_INSTAGRAM'),
+        'facebook' => env('CONTACT_FACEBOOK'),
+        'maps' => env('CONTACT_MAPS'),
     ],
 
     'lead_notification_email' => env('LEAD_NOTIFICATION_EMAIL', env('ADMIN_EMAIL', 'admin@costurart.com')),
