@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { ChevronLeft, ChevronRight, Search, X } from 'lucide-vue-next';
+import { ChevronLeft, ChevronRight, MoveHorizontal, Search, X } from 'lucide-vue-next';
 
 import SiteLayout from '../Layouts/SiteLayout.vue';
 import SeoHead from '../Components/SeoHead.vue';
@@ -75,6 +75,21 @@ const irParaFoto = (direcao) => {
     const total = selecionado.value?.imagens.length ?? 0;
     if (total <= 1) return;
     fotoAtual.value = (fotoAtual.value + direcao + total) % total;
+};
+
+// Swipe horizontal no card troca de produto (mobile)
+let inicioToqueX = null;
+
+const touchstartProduto = (evento) => {
+    inicioToqueX = evento.touches[0].clientX;
+};
+
+const touchendProduto = (evento) => {
+    if (inicioToqueX === null) return;
+    const delta = evento.changedTouches[0].clientX - inicioToqueX;
+    inicioToqueX = null;
+    if (filtrados.value.length <= 1 || Math.abs(delta) < 60) return;
+    irParaProduto(delta < 0 ? 1 : -1);
 };
 
 const fotoExibida = computed(() => selecionado.value?.imagens[fotoAtual.value]);
@@ -254,14 +269,14 @@ watch(selecionado, (valor) => {
             >
                 <div
                     v-if="selecionado"
-                    class="pointer-events-none fixed inset-0 z-[61] flex items-center justify-center p-4 sm:p-8"
+                    class="pointer-events-none fixed inset-0 z-[61] flex items-center justify-center p-3 sm:p-8"
                     role="dialog"
                     aria-modal="true"
                     :aria-label="selecionado.titulo"
                 >
                     <button
                         type="button"
-                        class="pointer-events-auto absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+                        class="pointer-events-auto absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70 sm:right-4 sm:top-4 sm:h-10 sm:w-10"
                         aria-label="Fechar"
                         @click="fechar"
                     >
@@ -272,7 +287,7 @@ watch(selecionado, (valor) => {
                     <button
                         v-if="filtrados.length > 1"
                         type="button"
-                        class="pointer-events-auto absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+                        class="pointer-events-auto absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-black/70 sm:flex sm:h-11 sm:w-11"
                         aria-label="Modelo anterior"
                         @click="irParaProduto(-1)"
                     >
@@ -281,17 +296,21 @@ watch(selecionado, (valor) => {
                     <button
                         v-if="filtrados.length > 1"
                         type="button"
-                        class="pointer-events-auto absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+                        class="pointer-events-auto absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-black/70 sm:flex sm:h-11 sm:w-11"
                         aria-label="Próximo modelo"
                         @click="irParaProduto(1)"
                     >
                         <ChevronRight :size="22" />
                     </button>
 
-                    <div class="pointer-events-auto flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl lg:flex-row">
+                    <div
+                        class="pointer-events-auto flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl lg:flex-row"
+                        @touchstart="touchstartProduto"
+                        @touchend="touchendProduto"
+                    >
                         <!-- Imagens -->
                         <div class="relative flex min-h-0 flex-1 flex-col bg-neutral-950 lg:w-3/5">
-                            <div class="relative flex h-[42vh] shrink-0 items-center justify-center p-4 sm:h-[48vh] lg:h-[58vh]">
+                            <div class="relative flex h-[36vh] shrink-0 items-center justify-center p-3 sm:h-[48vh] lg:h-[58vh]">
                                 <Transition
                                     enter-active-class="transition duration-200 ease-out"
                                     enter-from-class="opacity-0 scale-95"
@@ -310,10 +329,18 @@ watch(selecionado, (valor) => {
                                     />
                                 </Transition>
 
+                                <p
+                                    v-if="filtrados.length > 1"
+                                    class="absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/60 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm sm:hidden"
+                                >
+                                    <MoveHorizontal :size="14" aria-hidden="true" />
+                                    Arraste para o lado para ver mais produtos
+                                </p>
+
                                 <template v-if="selecionado.imagens.length > 1">
                                     <button
                                         type="button"
-                                        class="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
+                                        class="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
                                         aria-label="Foto anterior"
                                         @click="irParaFoto(-1)"
                                     >
@@ -321,7 +348,7 @@ watch(selecionado, (valor) => {
                                     </button>
                                     <button
                                         type="button"
-                                        class="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/60"
+                                        class="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/70"
                                         aria-label="Próxima foto"
                                         @click="irParaFoto(1)"
                                     >
@@ -332,13 +359,13 @@ watch(selecionado, (valor) => {
 
                             <div
                                 v-if="selecionado.imagens.length > 1"
-                                class="flex gap-2 overflow-x-auto px-4 pb-4"
+                                class="flex gap-1.5 overflow-x-auto px-3 pb-3 sm:gap-2 sm:px-4 sm:pb-4"
                             >
                                 <button
                                     v-for="(foto, i) in selecionado.imagens"
                                     :key="foto.src"
                                     type="button"
-                                    class="h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-colors"
+                                    class="h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-colors sm:h-16 sm:w-16"
                                     :class="i === fotoAtual ? 'border-primary-500' : 'border-transparent opacity-60 hover:opacity-100'"
                                     @click="fotoAtual = i"
                                 >
@@ -348,11 +375,11 @@ watch(selecionado, (valor) => {
                         </div>
 
                         <!-- Informações -->
-                        <div class="flex min-h-0 flex-col overflow-y-auto p-6 lg:w-2/5">
+                        <div class="flex min-h-0 flex-col overflow-y-auto p-4 sm:p-6 lg:w-2/5">
                             <span class="w-fit rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary-700">
                                 {{ selecionado.categoria }}
                             </span>
-                            <h2 class="mt-3 text-2xl font-bold text-neutral-950">
+                            <h2 class="mt-3 text-xl font-bold text-neutral-950 sm:text-2xl">
                                 {{ selecionado.titulo }}
                             </h2>
 

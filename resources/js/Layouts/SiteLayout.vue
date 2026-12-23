@@ -93,7 +93,7 @@ const estaAtivo = (link) => {
                     </Link>
                 </div>
 
-                <BaseButton :href="whatsappUrl()" variant="solid" rounded class="w-full">
+                <BaseButton :href="whatsappUrl()" variant="solid" rounded class="mt-4 w-full">
                     Solicite um orçamento
                 </BaseButton>
             </nav>
