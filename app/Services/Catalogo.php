@@ -37,7 +37,7 @@ class Catalogo
         })->all();
 
         $images = $produtos
-            ->flatMap->imagens
+            ->flatMap(fn (Produto $produto) => self::imagensValidas($produto))
             ->take(3)
             ->map(fn (ProdutoImagem $imagem) => [
                 'src' => $imagem->url,
@@ -89,7 +89,7 @@ class Catalogo
                     'icon' => $d->icone,
                     'label' => $d->rotulo,
                 ])->all(),
-                'images' => $produto->imagens->map(fn (ProdutoImagem $i) => [
+                'images' => self::imagensValidas($produto)->map(fn (ProdutoImagem $i) => [
                     'src' => $i->url,
                     'alt' => $i->alt ?? $produto->titulo,
                 ])->all(),
@@ -119,23 +119,28 @@ class Catalogo
             ->with(['categoria', 'imagens', 'tecidos', 'ambientes'])
             ->orderBy('ordem')
             ->get()
-            ->map(fn (Produto $produto) => [
-                'id' => $produto->id,
-                'nome' => $produto->nome,
-                'titulo' => $produto->titulo,
-                'categoria' => $produto->categoria->nome,
-                'categoriaSlug' => $produto->categoria->slug,
-                'imagem' => $produto->imagens->first()?->url,
-                'imagens' => $produto->imagens->map(fn (ProdutoImagem $i) => [
-                    'src' => $i->url,
-                    'alt' => $i->alt ?? $produto->titulo,
-                ])->all(),
-                'descricao' => $produto->descricao,
-                'textoAdicional' => $produto->texto_adicional,
-                'tecidos' => $produto->tecidos->pluck('nome')->all(),
-                'ambientes' => $produto->ambientes->pluck('rotulo')->all(),
-            ])
-            ->filter(fn ($produto) => $produto['imagem'])
+            ->map(function (Produto $produto) {
+                $imagens = self::imagensValidas($produto);
+
+                return [
+                    'id' => $produto->id,
+                    'nome' => $produto->nome,
+                    'titulo' => $produto->titulo,
+                    'categoria' => $produto->categoria->nome,
+                    'categoriaSlug' => $produto->categoria->slug,
+                    'imagem' => $imagens->first()?->url ?? '/images/placeholder.png',
+                    'imagens' => $imagens->isNotEmpty()
+                        ? $imagens->map(fn (ProdutoImagem $i) => [
+                            'src' => $i->url,
+                            'alt' => $i->alt ?? $produto->titulo,
+                        ])->all()
+                        : [['src' => '/images/placeholder.png', 'alt' => $produto->titulo]],
+                    'descricao' => $produto->descricao,
+                    'textoAdicional' => $produto->texto_adicional,
+                    'tecidos' => $produto->tecidos->pluck('nome')->all(),
+                    'ambientes' => $produto->ambientes->pluck('rotulo')->all(),
+                ];
+            })
             ->values()
             ->all();
     }
@@ -154,10 +159,9 @@ class Catalogo
                 'id' => $produto->id,
                 'name' => $produto->titulo,
                 'category' => $produto->categoria->nome,
-                'image' => $produto->imagens->first()?->url,
+                'image' => self::imagensValidas($produto)->first()?->url ?? '/images/placeholder.png',
                 'alt' => $produto->titulo,
             ])
-            ->filter(fn ($item) => $item['image'])
             ->values()
             ->all();
     }
@@ -174,9 +178,8 @@ class Catalogo
             ->get()
             ->map(fn (Produto $produto) => [
                 'titulo' => $produto->nome,
-                'imagem' => $produto->imagens->first()?->url,
+                'imagem' => self::imagensValidas($produto)->first()?->url ?? '/images/placeholder.png',
             ])
-            ->filter(fn ($item) => $item['imagem'])
             ->values()
             ->all();
     }
@@ -207,6 +210,14 @@ class Catalogo
                 'Persiana' => self::tecidosPorModelo('persianas'),
             ],
         ];
+    }
+
+    /**
+     * Imagens do produto cujo arquivo existe de fato (descarta registros quebrados).
+     */
+    private static function imagensValidas(Produto $produto)
+    {
+        return $produto->imagens->filter->arquivoExiste()->values();
     }
 
     private static function tecidosPorModelo(string $slugCategoria): array
