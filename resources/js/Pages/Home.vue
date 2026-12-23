@@ -1,6 +1,4 @@
 <script setup>
-import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 import SiteLayout from '../Layouts/SiteLayout.vue';
 import SeoHead from '../Components/SeoHead.vue';
 import HeroBanner from '../Components/HeroBanner.vue';
@@ -8,7 +6,7 @@ import ProductCategorySection from "../Components/ProductCategorySection.vue";
 import TrustBar from "../Components/TrustBar.vue";
 import ModelsGallery from "../Components/ModelsGallery.vue";
 import AboutSection from "../Components/AboutSection.vue";
-import { useContact } from '../composables/useContact.js';
+
 
 defineOptions({
     layout: SiteLayout,
@@ -44,19 +42,6 @@ const secoes = [
     },
 ];
 
-const { contact } = useContact();
-
-const jsonLd = computed(() => JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'HomeAndConstructionBusiness',
-    name: 'Costurart',
-    description: 'Cortinas, persianas, tecidos e acessórios sob medida.',
-    url: usePage().props.appUrl,
-    image: `${usePage().props.appUrl}/images/hero-banner.webp`,
-    ...(contact.value.phone ? { telephone: contact.value.phone } : {}),
-    ...(contact.value.email ? { email: contact.value.email } : {}),
-    ...(contact.value.address ? { address: { '@type': 'PostalAddress', streetAddress: contact.value.address } } : {}),
-}));
 </script>
 
 <template>
@@ -65,7 +50,6 @@ const jsonLd = computed(() => JSON.stringify({
         description="Cortinas, persianas, tecidos e acessórios feitos sob medida para o seu espaço. Solicite seu orçamento pelo WhatsApp."
         path="/"
     />
-<!--    <script type="application/ld+json" v-text="jsonLd" />-->
 
     <HeroBanner
         :title="heroTitle"
