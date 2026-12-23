@@ -104,10 +104,23 @@ class CatalogoSeeder extends Seeder
 
     private function vincularTecidoCores(): void
     {
-        $coresIds = Cor::pluck('id');
+        // Relação real aproximada: cada tecido oferece apenas as cores em que costuma ser encontrado
+        $mapa = [
+            'Linho' => ['Branco', 'Bege', 'Cru', 'Cinza', 'Azul', 'Verde', 'Estampado'],
+            'Voil' => ['Branco', 'Bege', 'Cru', 'Rosa', 'Amarelo'],
+            'Veludo' => ['Branco', 'Bege', 'Cinza', 'Azul', 'Verde'],
+            'Alumínio' => ['Branco', 'Bege', 'Cinza', 'Azul', 'Verde'],
+            'PVC' => ['Branco', 'Bege', 'Cinza', 'Azul', 'Verde', 'Amarelo'],
+            'Tecido' => ['Branco', 'Bege', 'Cinza', 'Azul', 'Verde'],
+            'Tecido Blackout' => ['Branco', 'Cinza', 'Azul', 'Verde', 'Bege'],
+            'Tecido Solar' => ['Branco', 'Bege', 'Cinza', 'Verde', 'Azul'],
+            'Screen' => ['Branco', 'Bege', 'Cinza', 'Verde'],
+            'Bambu' => ['Cru', 'Bege', 'Branco', 'Cinza'],
+        ];
 
-        Tecido::all()->each(function (Tecido $tecido) use ($coresIds) {
-            $tecido->cores()->sync($coresIds);
+        Tecido::all()->each(function (Tecido $tecido) use ($mapa) {
+            $nomes = $mapa[$tecido->nome] ?? [];
+            $tecido->cores()->sync(Cor::whereIn('nome', $nomes)->pluck('id'));
         });
     }
 
