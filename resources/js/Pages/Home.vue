@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import SiteLayout from '../Layouts/SiteLayout.vue';
 import SeoHead from '../Components/SeoHead.vue';
 import HeroBanner from '../Components/HeroBanner.vue';
@@ -50,8 +51,8 @@ const jsonLd = computed(() => JSON.stringify({
     '@type': 'HomeAndConstructionBusiness',
     name: 'Costurart',
     description: 'Cortinas, persianas, tecidos e acessórios sob medida.',
-    url: window.location.origin,
-    image: `${window.location.origin}/images/hero-banner.webp`,
+    url: usePage().props.appUrl,
+    image: `${usePage().props.appUrl}/images/hero-banner.webp`,
     ...(contact.value.phone ? { telephone: contact.value.phone } : {}),
     ...(contact.value.email ? { email: contact.value.email } : {}),
     ...(contact.value.address ? { address: { '@type': 'PostalAddress', streetAddress: contact.value.address } } : {}),

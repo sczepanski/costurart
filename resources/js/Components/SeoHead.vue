@@ -1,5 +1,5 @@
 <script setup>
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
 
 const props = defineProps({
     title: { type: String, required: true },
@@ -8,7 +8,7 @@ const props = defineProps({
     image: { type: String, default: '/images/hero-banner.webp' },
 });
 
-const base = window.location.origin;
+const base = usePage().props.appUrl ?? '';
 const canonical = `${base}${props.path}`;
 const imagemUrl = props.image.startsWith('http') ? props.image : `${base}${props.image}`;
 </script>

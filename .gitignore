@@ -33,3 +33,4 @@ npm-debug.log
 yarn-error.log
 /bootstrap/cache/services.php
 .phpunit.cache
+/bootstrap/ssr
