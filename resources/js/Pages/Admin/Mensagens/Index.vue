@@ -24,7 +24,12 @@ watch(busca, (valor) => {
 });
 
 const toggle = (id) => {
+    const mensagem = props.mensagens.data.find((m) => m.id === id);
     expandida.value = expandida.value === id ? null : id;
+
+    if (expandida.value === id && mensagem && !mensagem.lida) {
+        router.patch(`/admin/mensagens/${id}/lida`, {}, { preserveState: true, preserveScroll: true });
+    }
 };
 
 const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
@@ -69,7 +74,10 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                             @click="toggle(mensagem.id)"
                         >
                             <td class="px-4 py-3">
-                                <p class="font-medium text-neutral-800">{{ mensagem.nome }}</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="font-medium" :class="mensagem.lida ? 'text-neutral-800' : 'text-neutral-900'">{{ mensagem.nome }}</p>
+                                    <span v-if="!mensagem.lida" class="badge bg-blue-50 text-blue-700">Nova</span>
+                                </div>
                                 <p v-if="mensagem.email" class="text-xs text-neutral-400">{{ mensagem.email }}</p>
                             </td>
                             <td class="px-4 py-3 text-neutral-600">{{ mensagem.whatsapp }}</td>

@@ -1,6 +1,7 @@
 <script setup>
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { ArrowRight, ClipboardList, Mail, Package, Tags } from 'lucide-vue-next';
+import { ArrowRight, BellRing, ClipboardList, Mail, Package, Tags } from 'lucide-vue-next';
 import AdminLayout from '../../Layouts/AdminLayout.vue';
 
 defineOptions({ layout: AdminLayout });
@@ -78,12 +79,47 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
     day: '2-digit', month: '2-digit',
     hour: '2-digit', minute: '2-digit',
 });
+
+const pendencias = computed(() => {
+    const partes = [];
+    if (r.orcamentosNovos > 0) partes.push({ texto: `${r.orcamentosNovos} orçamento(s) novo(s)`, to: '/admin/orcamentos?status=novo' });
+    if (r.mensagensNaoLidas > 0) partes.push({ texto: `${r.mensagensNaoLidas} mensagem(ns) não lida(s)`, to: '/admin/mensagens' });
+    return partes;
+});
 </script>
 
 <template>
     <div>
         <h1 class="text-2xl font-semibold text-neutral-800">Dashboard</h1>
         <p class="mt-1 text-sm text-neutral-500">Visão geral do atendimento e do catálogo.</p>
+
+        <!-- Alerta de pendências -->
+        <div
+            v-if="pendencias.length"
+            class="card mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-amber-200 bg-amber-50 px-5 py-4"
+        >
+            <div class="flex items-center gap-3">
+                <span class="flex size-10 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                    <BellRing :size="20" aria-hidden="true" />
+                </span>
+                <p class="text-sm text-amber-900">
+                    <template v-for="(parte, i) in pendencias" :key="parte.to">
+                        <span v-if="i > 0"> e </span>{{ parte.texto }}
+                    </template>
+                    aguardando atendimento.
+                </p>
+            </div>
+            <div class="ml-auto flex flex-wrap gap-2">
+                <Link
+                    v-for="parte in pendencias"
+                    :key="parte.to"
+                    :href="parte.to"
+                    class="btn-mini-neutro"
+                >
+                    Ver {{ parte.texto.includes('orçamento') ? 'orçamentos' : 'mensagens' }}
+                </Link>
+            </div>
+        </div>
 
         <!-- Cards de resumo -->
         <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -159,7 +195,10 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                             class="flex items-center justify-between gap-3 px-5 py-3 transition-colors hover:bg-neutral-50"
                         >
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-neutral-800">{{ mensagem.nome }}</p>
+                                <div class="flex items-center gap-2">
+                                    <span v-if="!mensagem.lida_em" class="size-2 shrink-0 rounded-full bg-blue-500" aria-label="Não lida" />
+                                    <p class="truncate text-sm font-medium text-neutral-800">{{ mensagem.nome }}</p>
+                                </div>
                                 <p class="text-xs text-neutral-400">{{ formatarData(mensagem.created_at) }}</p>
                             </div>
                             <ArrowRight :size="16" class="shrink-0 text-neutral-300" aria-hidden="true" />

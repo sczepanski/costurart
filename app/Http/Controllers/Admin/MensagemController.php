@@ -32,6 +32,15 @@ class MensagemController extends Controller
         ]);
     }
 
+    public function marcarComoLida(MensagemContato $mensagem): RedirectResponse
+    {
+        if ($mensagem->lida_em === null) {
+            $mensagem->update(['lida_em' => now()]);
+        }
+
+        return back();
+    }
+
     public function destroy(MensagemContato $mensagem): RedirectResponse
     {
         $mensagem->delete();

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\MensagemContato;
 use App\Models\Orcamento;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -61,6 +62,22 @@ class AdminTest extends TestCase
         $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
         $response->assertHeader('content-disposition');
         $this->assertStringContainsString('Maria Silva', $response->streamedContent());
+    }
+
+    public function test_marcar_mensagem_como_lida(): void
+    {
+        $user = User::factory()->create();
+        $mensagem = MensagemContato::create([
+            'nome' => 'Maria',
+            'whatsapp' => '(47) 99999-9999',
+            'mensagem' => 'Olá, gostaria de um orçamento.',
+        ]);
+
+        $this->actingAs($user)
+            ->patch("/admin/mensagens/{$mensagem->id}/lida")
+            ->assertRedirect();
+
+        $this->assertNotNull($mensagem->fresh()->lida_em);
     }
 
     public function test_login_com_credenciais_invalidas_falha(): void

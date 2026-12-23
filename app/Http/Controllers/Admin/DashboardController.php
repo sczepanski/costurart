@@ -35,6 +35,7 @@ class DashboardController extends Controller
                 'orcamentosPerdidos' => (int) ($orcamentosPorStatus[StatusOrcamento::Perdido->value] ?? 0),
                 'mensagens' => MensagemContato::count(),
                 'mensagensSemana' => MensagemContato::where('created_at', '>=', now()->subDays(7))->count(),
+                'mensagensNaoLidas' => MensagemContato::whereNull('lida_em')->count(),
                 'categorias' => Categoria::count(),
                 'tecidos' => Tecido::count(),
                 'cores' => Cor::count(),
@@ -47,7 +48,7 @@ class DashboardController extends Controller
             'ultimasMensagens' => MensagemContato::query()
                 ->latest()
                 ->limit(5)
-                ->get(['id', 'nome', 'created_at']),
+                ->get(['id', 'nome', 'lida_em', 'created_at']),
             'statusOpcoes' => collect(StatusOrcamento::cases())
                 ->mapWithKeys(fn ($s) => [$s->value => $s->label()]),
         ]);

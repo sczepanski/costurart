@@ -19,6 +19,8 @@ class ProdutoController extends Controller
         'Sofa', 'Bed', 'ShowerHead', 'Briefcase', 'Baby', 'Trees',
         'Sparkles', 'Shield', 'Sun', 'Moon', 'Layers', 'Crown',
         'MoveHorizontal', 'Ruler', 'Wrench', 'Clock', 'Check',
+        'Eye', 'Feather', 'Monitor', 'PanelTop', 'Thermometer',
+        'Utensils', 'Waves',
     ];
 
     public function index(Request $request): Response

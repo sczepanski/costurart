@@ -50,6 +50,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('produtos', ProdutoController::class)->except('show');
     Route::get('orcamentos/exportar', [OrcamentoController::class, 'exportar'])->name('orcamentos.exportar');
     Route::resource('orcamentos', OrcamentoController::class)->only(['index', 'show', 'update', 'destroy']);
+    Route::patch('mensagens/{mensagem}/lida', [MensagemController::class, 'marcarComoLida'])->name('mensagens.lida');
     Route::resource('mensagens', MensagemController::class)
         ->only(['index', 'destroy'])
         ->parameters(['mensagens' => 'mensagem']);
