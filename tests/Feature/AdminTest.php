@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Orcamento;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -42,6 +43,24 @@ class AdminTest extends TestCase
         ])->assertRedirect('/admin');
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_exportar_orcamentos_retorna_csv(): void
+    {
+        $user = User::factory()->create();
+
+        Orcamento::create([
+            'nome' => 'Maria Silva',
+            'whatsapp' => '(47) 99999-9999',
+            'status' => 'novo',
+        ]);
+
+        $response = $this->actingAs($user)->get('/admin/orcamentos/exportar');
+
+        $response->assertOk();
+        $response->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $response->assertHeader('content-disposition');
+        $this->assertStringContainsString('Maria Silva', $response->streamedContent());
     }
 
     public function test_login_com_credenciais_invalidas_falha(): void

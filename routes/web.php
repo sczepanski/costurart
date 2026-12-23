@@ -48,6 +48,7 @@ Route::post('/admin/logout', [AuthController::class, 'destroy'])->name('admin.lo
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('produtos', ProdutoController::class)->except('show');
+    Route::get('orcamentos/exportar', [OrcamentoController::class, 'exportar'])->name('orcamentos.exportar');
     Route::resource('orcamentos', OrcamentoController::class)->only(['index', 'show', 'update', 'destroy']);
     Route::resource('mensagens', MensagemController::class)
         ->only(['index', 'destroy'])
@@ -64,4 +65,10 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
             Route::put('/{item}', [CadastroController::class, 'update'])->name('update');
             Route::delete('/{item}', [CadastroController::class, 'destroy'])->name('destroy');
         });
+});
+
+Route::fallback(function () {
+    return Inertia::render('Errors/NotFound')
+        ->toResponse(request())
+        ->setStatusCode(404);
 });

@@ -39,6 +39,58 @@ class OrcamentoController extends Controller
         ]);
     }
 
+    public function exportar()
+    {
+        $orcamentos = Orcamento::with('itens')->latest()->get();
+
+        $resposta = response()->streamDownload(function () use ($orcamentos) {
+            $saida = fopen('php://output', 'w');
+            // BOM para o Excel reconhecer UTF-8
+            fwrite($saida, "\xEF\xBB\xBF");
+
+            fputcsv($saida, [
+                'ID', 'Nome', 'WhatsApp', 'E-mail', 'Status', 'Recebido em',
+                'Itens', 'Instalação', 'Prazo', 'Endereço', 'Observações',
+            ], ';');
+
+            foreach ($orcamentos as $orcamento) {
+                $itens = $orcamento->itens->map(function ($item) {
+                    $partes = array_filter([
+                        $item->tipo,
+                        ($item->altura && $item->largura) ? "{$item->altura}x{$item->largura}cm" : null,
+                        $item->ambiente,
+                        $item->modelo,
+                        $item->tecido,
+                        $item->cor,
+                        $item->quantidade ? "{$item->quantidade}un" : null,
+                    ]);
+
+                    return implode(' — ', $partes);
+                })->implode(' | ');
+
+                fputcsv($saida, [
+                    $orcamento->id,
+                    $orcamento->nome,
+                    $orcamento->whatsapp,
+                    $orcamento->email,
+                    $orcamento->status->label(),
+                    $orcamento->created_at?->format('d/m/Y H:i'),
+                    $itens,
+                    $orcamento->instalacao,
+                    $orcamento->prazo,
+                    $orcamento->endereco,
+                    $orcamento->observacoes,
+                ], ';');
+            }
+
+            fclose($saida);
+        }, 'orcamentos-'.now()->format('Y-m-d').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+
+        return $resposta;
+    }
+
     public function show(Orcamento $orcamento): Response
     {
         $orcamento->load('itens');

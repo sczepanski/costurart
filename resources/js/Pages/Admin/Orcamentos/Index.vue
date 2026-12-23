@@ -57,14 +57,19 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                 <h1 class="text-2xl font-semibold text-neutral-800">Orçamentos</h1>
                 <p class="mt-1 text-sm text-neutral-500">{{ orcamentos.total }} orçamento(s) recebido(s)</p>
             </div>
-            <div class="relative">
-                <Search :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
-                <input
-                    v-model="busca"
-                    type="search"
-                    placeholder="Buscar por nome, WhatsApp ou e-mail..."
-                    class="input-busca w-64"
-                >
+            <div class="flex items-center gap-2">
+                <div class="relative">
+                    <Search :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
+                    <input
+                        v-model="busca"
+                        type="search"
+                        placeholder="Buscar por nome, WhatsApp ou e-mail..."
+                        class="input-busca w-64"
+                    >
+                </div>
+                <a href="/admin/orcamentos/exportar" class="btn-contorno whitespace-nowrap">
+                    Exportar CSV
+                </a>
             </div>
         </div>
 

@@ -36,6 +36,11 @@ class RotasPublicasTest extends TestCase
         $this->get('/contato')->assertOk();
     }
 
+    public function test_rota_inexistente_retorna_404(): void
+    {
+        $this->get('/esta-rota-nao-existe')->assertNotFound();
+    }
+
     public function test_politica_de_privacidade_responde_com_sucesso(): void
     {
         $this->get('/politica-de-privacidade')->assertOk();

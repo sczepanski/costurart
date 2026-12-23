@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { Check, ChevronDown, Mail, MapPin, MessageCircle, Phone, Plus, Send, Trash2 } from 'lucide-vue-next';
 
@@ -106,6 +106,53 @@ const prazos = [
 ];
 
 const itens = ref([novoItem(true)]);
+
+// Rascunho do orçamento persistido no navegador
+const CHAVE_RASCUNHO = 'costurart-orcamento-rascunho';
+const CAMPOS_ITEM = ['altura', 'largura', 'ambiente', 'modelo', 'tecido', 'cor'];
+const CAMPOS_CLIENTE = ['nome', 'whatsapp', 'email', 'instalacao', 'prazo', 'endereco', 'observacoes'];
+
+const temConteudoOrcamento = () => {
+    if (CAMPOS_CLIENTE.some((campo) => orcamento.value[campo])) return true;
+    return itens.value.some((janela) =>
+        CAMPOS_ITEM.some((campo) => janela[campo]) || quantidadeJanela(janela) > 1
+    );
+};
+
+let rascunhoTimer;
+watch([orcamento, itens], () => {
+    clearTimeout(rascunhoTimer);
+    rascunhoTimer = setTimeout(() => {
+        if (!temConteudoOrcamento()) {
+            localStorage.removeItem(CHAVE_RASCUNHO);
+            return;
+        }
+        localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify({
+            orcamento: { ...orcamento.value, website: '' },
+            itens: itens.value.map(({ aberto, ...janela }) => janela),
+        }));
+    }, 400);
+}, { deep: true });
+
+const restaurarRascunho = () => {
+    try {
+        const salvo = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? 'null');
+        if (!salvo) return;
+        Object.assign(orcamento.value, salvo.orcamento ?? {});
+        orcamento.value.website = '';
+        if (Array.isArray(salvo.itens) && salvo.itens.length) {
+            itens.value = salvo.itens.map((janela, index) => ({
+                ...novoItem(false),
+                ...janela,
+                aberto: index === salvo.itens.length - 1,
+            }));
+        }
+    } catch {
+        localStorage.removeItem(CHAVE_RASCUNHO);
+    }
+};
+
+const limparRascunho = () => localStorage.removeItem(CHAVE_RASCUNHO);
 
 const params = new URLSearchParams(usePage().url.split('?')[1] ?? '');
 
@@ -226,6 +273,7 @@ const abrirWhatsApp = (mensagem) => {
 };
 
 onMounted(() => {
+    restaurarRascunho();
     document.addEventListener('visibilitychange', aoMudarVisibilidade);
     window.addEventListener('focus', aoMudarVisibilidade);
 });
@@ -236,10 +284,11 @@ onBeforeUnmount(() => {
     clearTimeout(avisoTimeout);
 });
 
-const registrar = (url, dados) => {
+const registrar = (url, dados, opcoes = {}) => {
     router.post(url, dados, {
         preserveState: true,
         preserveScroll: true,
+        ...opcoes,
     });
 };
 
@@ -265,6 +314,8 @@ const enviarOrcamento = () => {
             ...janela,
             quantidade: quantidadeJanela(janela),
         })),
+    }, {
+        onSuccess: limparRascunho,
     });
 
     let mensagem = `Olá! Gostaria de solicitar um orçamento.\n\nNome: ${orcamento.value.nome}\n`;
