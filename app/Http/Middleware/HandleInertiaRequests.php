@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\StatusOrcamento;
+use App\Models\MensagemContato;
+use App\Models\Orcamento;
+use App\Models\Produto;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -56,6 +60,20 @@ class HandleInertiaRequests extends Middleware
                 'facebook' => config('services.contact.facebook'),
                 'maps' => config('services.contact.maps'),
             ],
+            'adminStats' => $this->adminStats($request),
+        ];
+    }
+
+    private function adminStats(Request $request): ?array
+    {
+        if (! $request->user() || ! $request->is('admin/*')) {
+            return null;
+        }
+
+        return [
+            'produtos' => Produto::count(),
+            'orcamentosNovos' => Orcamento::where('status', StatusOrcamento::Novo->value)->count(),
+            'mensagensNaoLidas' => MensagemContato::whereNull('lida_em')->count(),
         ];
     }
 }

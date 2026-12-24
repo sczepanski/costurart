@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { CheckCircle2, ClipboardList, House, Layers, LayoutDashboard, LogOut, Mail, Menu, Package, Palette, Tags, X } from 'lucide-vue-next';
 
@@ -8,6 +8,11 @@ const user = page.props.auth?.user;
 
 const menuAberto = ref(false);
 watch(() => page.url, () => { menuAberto.value = false; });
+
+// Pathname sem query: anima entre rotas diferentes, mas não a cada busca/filtro/paginação
+const chavePagina = computed(() => page.url.split('?')[0]);
+
+const stats = computed(() => page.props.adminStats);
 
 const toasts = ref([]);
 let proximoToast = 0;
@@ -147,16 +152,92 @@ const sair = () => router.post('/admin/logout');
                 >
                     <Menu :size="20" aria-hidden="true" />
                 </button>
-                <span class="font-pacifico text-lg text-neutral-800">Costurart</span>
+                <span class="hidden font-pacifico text-lg text-neutral-800 min-[400px]:block">Costurart</span>
+                <div v-if="stats" class="ml-auto flex items-center gap-2">
+                    <span class="group relative">
+                        <Link
+                            href="/admin/produtos"
+                            class="flex items-center gap-1.5 rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-semibold text-neutral-600"
+                            aria-label="Produtos cadastrados"
+                        >
+                            <Package :size="15" aria-hidden="true" />
+                            {{ stats.produtos }}
+                        </Link>
+                        <span class="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">Produtos cadastrados</span>
+                    </span>
+                    <span class="group relative">
+                        <Link
+                            href="/admin/orcamentos?status=novo"
+                            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold"
+                            :class="stats.orcamentosNovos ? 'bg-primary-50 text-primary-700' : 'bg-neutral-100 text-neutral-600'"
+                            aria-label="Orçamentos novos"
+                        >
+                            <ClipboardList :size="15" aria-hidden="true" />
+                            {{ stats.orcamentosNovos }}
+                        </Link>
+                        <span class="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">Orçamentos novos</span>
+                    </span>
+                    <span class="group relative">
+                        <Link
+                            href="/admin/mensagens"
+                            class="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold"
+                            :class="stats.mensagensNaoLidas ? 'bg-blue-50 text-blue-700' : 'bg-neutral-100 text-neutral-600'"
+                            aria-label="Mensagens não lidas"
+                        >
+                            <Mail :size="15" aria-hidden="true" />
+                            {{ stats.mensagensNaoLidas }}
+                        </Link>
+                        <span class="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">Mensagens não lidas</span>
+                    </span>
+                </div>
             </div>
             <header class="hidden h-16 items-center justify-between border-b border-neutral-200 bg-white px-6 md:flex">
                 <slot name="header" />
-                <a href="/" class="hidden text-sm text-neutral-500 transition-colors hover:text-primary-600 md:inline">Ver site ↗</a>
+                <div class="flex items-center gap-4">
+                    <div v-if="stats" class="hidden items-center gap-2 lg:flex">
+                        <span class="group relative">
+                            <Link
+                                href="/admin/produtos"
+                                class="flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-200"
+                                aria-label="Produtos cadastrados"
+                            >
+                                <Package :size="13" aria-hidden="true" />
+                                {{ stats.produtos }}
+                            </Link>
+                            <span class="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">Produtos cadastrados</span>
+                        </span>
+                        <span class="group relative">
+                            <Link
+                                href="/admin/orcamentos?status=novo"
+                                class="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors"
+                                :class="stats.orcamentosNovos ? 'bg-primary-50 text-primary-700 hover:bg-primary-100' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'"
+                                aria-label="Orçamentos novos"
+                            >
+                                <ClipboardList :size="13" aria-hidden="true" />
+                                {{ stats.orcamentosNovos }}
+                            </Link>
+                            <span class="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">Orçamentos novos</span>
+                        </span>
+                        <span class="group relative">
+                            <Link
+                                href="/admin/mensagens"
+                                class="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors"
+                                :class="stats.mensagensNaoLidas ? 'bg-blue-50 text-blue-700 hover:bg-blue-100' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'"
+                                aria-label="Mensagens não lidas"
+                            >
+                                <Mail :size="13" aria-hidden="true" />
+                                {{ stats.mensagensNaoLidas }}
+                            </Link>
+                            <span class="pointer-events-none absolute left-1/2 top-full z-50 mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-lg bg-neutral-900 px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">Mensagens não lidas</span>
+                        </span>
+                    </div>
+                    <a href="/" class="text-sm text-neutral-500 transition-colors hover:text-primary-600">Ver site ↗</a>
+                </div>
             </header>
 
             <main class="flex-1 p-6">
                 <Transition name="pagina" mode="out-in">
-                    <div :key="page.component">
+                    <div :key="chavePagina">
                         <slot />
                     </div>
                 </Transition>
