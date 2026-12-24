@@ -45,18 +45,56 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                 <h1 class="text-2xl font-semibold text-neutral-800">Mensagens de contato</h1>
                 <p class="mt-1 text-sm text-neutral-500">{{ mensagens.total }} mensagem(ns) recebida(s)</p>
             </div>
-            <div class="relative">
+            <div class="relative w-full sm:w-auto">
                 <Search :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
                 <input
                     v-model="busca"
                     type="search"
                     placeholder="Buscar por nome, WhatsApp, e-mail ou texto..."
-                    class="input-busca w-72"
+                    class="input-busca w-full sm:w-72"
                 >
             </div>
         </div>
 
-        <div class="card mt-6 overflow-hidden">
+        <!-- Lista em cards (mobile) -->
+        <div class="card mt-6 divide-y divide-neutral-100 md:hidden">
+            <div v-for="mensagem in mensagens.data" :key="mensagem.id">
+                <button
+                    type="button"
+                    class="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-neutral-50"
+                    @click="toggle(mensagem.id)"
+                >
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <p class="truncate font-medium" :class="mensagem.lida ? 'text-neutral-800' : 'text-neutral-900'">{{ mensagem.nome }}</p>
+                            <span v-if="!mensagem.lida" class="badge shrink-0 bg-blue-50 text-blue-700">Nova</span>
+                        </div>
+                        <p class="mt-0.5 truncate text-sm text-neutral-500">{{ mensagem.mensagem }}</p>
+                        <p class="mt-1 text-xs text-neutral-400">{{ formatarData(mensagem.created_at) }}</p>
+                    </div>
+                    <ChevronDown
+                        :size="18"
+                        aria-hidden="true"
+                        class="mt-1 shrink-0 text-neutral-400 transition-transform"
+                        :class="expandida === mensagem.id ? 'rotate-180' : ''"
+                    />
+                </button>
+                <div v-if="expandida === mensagem.id" class="border-t border-neutral-100 bg-neutral-50 px-4 py-4">
+                    <p class="whitespace-pre-line text-sm text-neutral-700">{{ mensagem.mensagem }}</p>
+                    <p v-if="mensagem.whatsapp || mensagem.email" class="mt-3 text-xs text-neutral-500">
+                        <span v-if="mensagem.whatsapp">WhatsApp: {{ mensagem.whatsapp }}</span>
+                        <span v-if="mensagem.whatsapp && mensagem.email"> · </span>
+                        <span v-if="mensagem.email">{{ mensagem.email }}</span>
+                    </p>
+                    <div class="mt-3 flex justify-end">
+                        <ConfirmarBotao :texto="'Excluir mensagem?'" @confirmar="router.delete(`/admin/mensagens/${mensagem.id}`)" />
+                    </div>
+                </div>
+            </div>
+            <p v-if="!mensagens.data.length" class="tabela-vazia">Nenhuma mensagem recebida.</p>
+        </div>
+
+        <div class="card mt-6 hidden overflow-x-auto md:block">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="tabela-cabecalho">

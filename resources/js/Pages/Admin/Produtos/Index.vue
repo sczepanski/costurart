@@ -36,19 +36,19 @@ const confirmarExclusao = (produto) => {
 
 <template>
     <div>
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-2xl font-semibold text-neutral-800">Produtos</h1>
                 <p class="mt-1 text-sm text-neutral-500">{{ produtos.total }} produto(s) cadastrado(s)</p>
             </div>
-            <div class="flex items-center gap-3">
-                <div class="relative">
+            <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <div class="relative w-full sm:w-auto">
                     <Search :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
                     <input
                         v-model="busca"
                         type="search"
                         placeholder="Buscar por nome, slug ou código..."
-                        class="input-busca w-64"
+                        class="input-busca w-full sm:w-64"
                     >
                 </div>
                 <a
@@ -61,7 +61,44 @@ const confirmarExclusao = (produto) => {
             </div>
         </div>
 
-        <div class="card mt-6 overflow-hidden">
+        <!-- Lista em cards (mobile) -->
+        <div class="card mt-6 divide-y divide-neutral-100 md:hidden">
+            <div v-for="produto in produtos.data" :key="produto.id" class="px-4 py-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="truncate font-medium text-neutral-800">{{ produto.nome }}</p>
+                        <p class="truncate text-xs text-neutral-400">{{ produto.slug }}<template v-if="produto.codigo"> · {{ produto.codigo }}</template></p>
+                    </div>
+                    <span
+                        class="badge shrink-0"
+                        :class="produto.ativo ? 'bg-emerald-50 text-emerald-700' : 'bg-neutral-100 text-neutral-500'"
+                    >
+                        {{ produto.ativo ? 'Ativo' : 'Inativo' }}
+                    </span>
+                </div>
+                <p class="mt-1.5 text-sm text-neutral-600">
+                    {{ produto.categoria?.nome }} · {{ produto.imagens_count }} imagem(ns) · ordem {{ produto.ordem }}
+                </p>
+                <div class="mt-3 flex items-center gap-2">
+                    <a :href="`/admin/produtos/${produto.id}/edit`" class="btn-contorno flex-1 justify-center">
+                        <Pencil :size="16" aria-hidden="true" />
+                        Editar
+                    </a>
+                    <button
+                        type="button"
+                        class="btn-icone-perigo"
+                        :class="{ 'bg-red-50 text-red-600': excluindo === produto.id }"
+                        :title="excluindo === produto.id ? 'Clique para confirmar' : 'Excluir'"
+                        @click="confirmarExclusao(produto)"
+                    >
+                        <Trash2 :size="17" aria-hidden="true" />
+                    </button>
+                </div>
+            </div>
+            <p v-if="!produtos.data.length" class="tabela-vazia">Nenhum produto cadastrado.</p>
+        </div>
+
+        <div class="card mt-6 hidden overflow-x-auto md:block">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="tabela-cabecalho">

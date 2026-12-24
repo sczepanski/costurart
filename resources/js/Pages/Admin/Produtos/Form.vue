@@ -182,7 +182,7 @@ const submit = () => {
 
             <!-- Imagens -->
             <section class="card p-6">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-semibold text-neutral-800">Imagens</h2>
                         <p class="mt-1 text-xs text-neutral-400">Envie o arquivo ou informe o caminho público (ex.: /images/modelos/prega.jpg)</p>
@@ -195,22 +195,24 @@ const submit = () => {
                 <div v-if="form.errors.imagens" class="mt-2 text-sm text-red-600">{{ form.errors.imagens }}</div>
 
                 <div class="mt-4 space-y-3">
-                    <div v-for="(img, i) in form.imagens" :key="i" class="grid grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_5rem_auto_auto] items-center gap-2">
-                        <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50">
+                    <div v-for="(img, i) in form.imagens" :key="i" class="grid grid-cols-[3rem_minmax(0,1fr)_auto_auto] items-center gap-2 sm:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)_5rem_auto_auto]">
+                        <div class="col-start-1 row-span-2 flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50 sm:col-start-auto sm:row-span-1">
                             <img v-if="previewImagem(img)" :src="previewImagem(img)" :alt="img.alt || 'Pré-visualização'" class="h-full w-full object-cover">
                             <ImageIcon v-else :size="18" class="text-neutral-300" aria-hidden="true" />
                         </div>
-                        <input v-model="img.caminho" type="text" :class="inputClass" placeholder="/images/...">
-                        <input v-model="img.alt" type="text" :class="inputClass" placeholder="Texto alternativo">
-                        <input v-model.number="img.ordem" type="number" min="0" :class="inputClass" placeholder="Ordem">
+                        <input v-model="img.caminho" type="text" :class="inputClass" placeholder="/images/..." class="col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto">
+                        <input v-model="img.alt" type="text" :class="inputClass" placeholder="Texto alternativo" class="col-start-2 col-span-2 row-start-2 sm:col-start-auto sm:col-span-1 sm:row-start-auto">
+                        <input v-model.number="img.ordem" type="number" min="0" :class="inputClass" placeholder="Ordem" class="col-start-4 row-start-2 w-16 sm:col-start-auto sm:row-start-auto sm:w-full">
                         <label
-                            class="flex cursor-pointer items-center justify-center rounded-lg border border-neutral-300 p-2 text-neutral-500 transition-colors hover:border-primary-400 hover:text-primary-600"
+                            class="col-start-3 row-start-1 flex cursor-pointer items-center justify-center rounded-lg border border-neutral-300 p-2 text-neutral-500 transition-colors hover:border-primary-400 hover:text-primary-600 sm:col-start-auto sm:row-start-auto"
                             :title="img.arquivo ? img.arquivo.name : 'Enviar imagem'"
                         >
                             <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="selecionarImagem(i, $event)">
                             <Upload :size="16" aria-hidden="true" />
                         </label>
-                        <ConfirmarBotao :texto="`Excluir imagem ${i + 1}?`" @confirmar="remover('imagens', i)" />
+                        <div class="col-start-4 row-start-1 sm:col-start-auto sm:row-start-auto">
+                            <ConfirmarBotao :texto="`Excluir imagem ${i + 1}?`" @confirmar="remover('imagens', i)" />
+                        </div>
                     </div>
                     <p v-if="!form.imagens.length" class="text-sm text-neutral-400">Nenhuma imagem.</p>
                 </div>
@@ -219,7 +221,7 @@ const submit = () => {
             <!-- Destaques e Ambientes -->
             <section class="grid gap-6 lg:grid-cols-2">
                 <div class="card p-6">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-base font-semibold text-neutral-800">Diferenciais</h2>
                         <button type="button" class="btn-adicionar" @click="adicionar('destaques', ['rotulo', 'icone', 'ordem'])">
                             <Plus :size="15" aria-hidden="true" /> Adicionar
@@ -242,7 +244,7 @@ const submit = () => {
                 </div>
 
                 <div class="card p-6">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <h2 class="text-base font-semibold text-neutral-800">Ambientes</h2>
                         <button type="button" class="btn-adicionar" @click="adicionar('ambientes', ['rotulo', 'icone', 'ordem'])">
                             <Plus :size="15" aria-hidden="true" /> Adicionar
@@ -267,7 +269,7 @@ const submit = () => {
 
             <!-- Detalhes (acessórios) -->
             <section class="card p-6">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-semibold text-neutral-800">Detalhes</h2>
                         <p class="mt-1 text-xs text-neutral-400">Itens de lista (usado principalmente em acessórios)</p>

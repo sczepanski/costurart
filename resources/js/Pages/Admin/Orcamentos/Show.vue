@@ -109,7 +109,7 @@ const detalheItem = (item) => [
             </div>
 
             <!-- Itens -->
-            <div class="card overflow-hidden lg:col-span-2">
+            <div class="card overflow-x-auto lg:col-span-2">
                 <div class="border-b border-neutral-200 bg-neutral-50 px-6 py-3">
                     <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
                         Itens ({{ orcamento.itens.length }})

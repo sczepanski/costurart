@@ -122,25 +122,29 @@ const pendencias = computed(() => {
         </div>
 
         <!-- Cards de resumo -->
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             <Link
                 v-for="cartao in cartoes"
                 :key="cartao.to"
                 :href="cartao.to"
-                class="card group p-5 transition hover:border-primary-300 hover:shadow-md"
+                class="card group p-4 transition hover:border-primary-300 hover:shadow-md sm:p-5"
             >
-                <div class="flex items-start justify-between">
-                    <div class="flex size-11 items-center justify-center rounded-xl" :class="cartao.chip">
-                        <component :is="cartao.icon" :size="22" aria-hidden="true" />
+                <div class="flex items-center gap-3 sm:block">
+                    <div class="flex items-center gap-3 sm:mb-4 sm:flex sm:items-start sm:justify-between">
+                        <div class="flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-11" :class="cartao.chip">
+                            <component :is="cartao.icon" :size="22" class="size-5 sm:size-[22px]" aria-hidden="true" />
+                        </div>
+                        <ArrowRight :size="18" class="hidden text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-primary-500 sm:block" aria-hidden="true" />
                     </div>
-                    <ArrowRight :size="18" class="text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-primary-500" aria-hidden="true" />
+
+                    <div class="min-w-0 flex-1 sm:mt-4">
+                        <p class="text-2xl font-bold text-neutral-800 sm:text-3xl">{{ cartao.valor }}</p>
+                        <p class="text-xs font-medium text-neutral-500 sm:text-sm">{{ cartao.titulo }} · {{ cartao.unidade }}</p>
+                    </div>
                 </div>
 
-                <p class="mt-4 text-3xl font-bold text-neutral-800">{{ cartao.valor }}</p>
-                <p class="text-sm font-medium text-neutral-500">{{ cartao.titulo }} · {{ cartao.unidade }}</p>
-
-                <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-100 pt-3">
-                    <span v-for="stat in cartao.stats" :key="stat.label" class="text-xs text-neutral-500">
+                <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-neutral-100 pt-2 sm:mt-3 sm:gap-x-4 sm:pt-3">
+                    <span v-for="stat in cartao.stats" :key="stat.label" class="text-[11px] text-neutral-500 sm:text-xs">
                         <strong :class="stat.cor ?? 'text-neutral-700'" class="font-semibold">{{ stat.valor }}</strong>
                         {{ stat.label }}
                     </span>

@@ -1,10 +1,13 @@
 <script setup>
 import { onBeforeUnmount, ref, watch } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { CheckCircle2, ClipboardList, House, Layers, LayoutDashboard, LogOut, Mail, Package, Palette, Tags } from 'lucide-vue-next';
+import { CheckCircle2, ClipboardList, House, Layers, LayoutDashboard, LogOut, Mail, Menu, Package, Palette, Tags, X } from 'lucide-vue-next';
 
 const page = usePage();
 const user = page.props.auth?.user;
+
+const menuAberto = ref(false);
+watch(() => page.url, () => { menuAberto.value = false; });
 
 const toasts = ref([]);
 let proximoToast = 0;
@@ -58,11 +61,32 @@ const sair = () => router.post('/admin/logout');
             <title>Admin — Costurart</title>
             <meta name="robots" content="noindex, nofollow" />
         </Head>
+        <!-- Backdrop mobile -->
+        <div
+            v-if="menuAberto"
+            class="fixed inset-0 z-30 bg-black/40 md:hidden"
+            aria-hidden="true"
+            @click="menuAberto = false"
+        />
+
         <!-- Sidebar -->
-        <aside class="flex w-56 shrink-0 flex-col border-r border-primary-100 bg-white shadow-[4px_0_16px_-8px_rgb(37_99_235/0.15)]">
-            <div class="flex h-16 items-center gap-2 border-b border-primary-100/70 px-5">
-                <img :src="'/apple-touch-icon.png'" alt="" class="size-7 rounded-lg">
-                <span class="font-pacifico text-xl text-neutral-800">Costurart</span>
+        <aside
+            class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-primary-100 bg-white shadow-[4px_0_16px_-8px_rgb(37_99_235/0.15)] transition-transform duration-200 md:static md:z-auto md:w-56 md:translate-x-0 md:shadow-none"
+            :class="menuAberto ? 'translate-x-0' : '-translate-x-full'"
+        >
+            <div class="flex h-16 items-center justify-between border-b border-primary-100/70 px-5">
+                <div class="flex items-center gap-2">
+                    <img :src="'/apple-touch-icon.png'" alt="" class="size-7 rounded-lg">
+                    <span class="font-pacifico text-xl text-neutral-800">Costurart</span>
+                </div>
+                <button
+                    type="button"
+                    class="cursor-pointer rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 md:hidden"
+                    aria-label="Fechar menu"
+                    @click="menuAberto = false"
+                >
+                    <X :size="20" aria-hidden="true" />
+                </button>
             </div>
 
             <nav class="flex-1 space-y-1 p-3">
@@ -114,9 +138,20 @@ const sair = () => router.post('/admin/logout');
 
         <!-- Conteúdo -->
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="flex h-16 items-center justify-between border-b border-neutral-200 bg-white px-6">
+            <div class="flex h-14 items-center gap-3 border-b border-neutral-200 bg-white px-4 md:hidden">
+                <button
+                    type="button"
+                    class="cursor-pointer rounded-lg p-1.5 text-neutral-600 hover:bg-neutral-100"
+                    aria-label="Abrir menu"
+                    @click="menuAberto = true"
+                >
+                    <Menu :size="20" aria-hidden="true" />
+                </button>
+                <span class="font-pacifico text-lg text-neutral-800">Costurart</span>
+            </div>
+            <header class="hidden h-16 items-center justify-between border-b border-neutral-200 bg-white px-6 md:flex">
                 <slot name="header" />
-                <a href="/" class="text-sm text-neutral-500 transition-colors hover:text-primary-600">Ver site ↗</a>
+                <a href="/" class="hidden text-sm text-neutral-500 transition-colors hover:text-primary-600 md:inline">Ver site ↗</a>
             </header>
 
             <main class="flex-1 p-6">

@@ -57,14 +57,14 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
                 <h1 class="text-2xl font-semibold text-neutral-800">Orçamentos</h1>
                 <p class="mt-1 text-sm text-neutral-500">{{ orcamentos.total }} orçamento(s) recebido(s)</p>
             </div>
-            <div class="flex items-center gap-2">
-                <div class="relative">
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="relative w-full sm:w-auto">
                     <Search :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
                     <input
                         v-model="busca"
                         type="search"
                         placeholder="Buscar por nome, WhatsApp ou e-mail..."
-                        class="input-busca w-64"
+                        class="input-busca w-full sm:w-64"
                     >
                 </div>
                 <a href="/admin/orcamentos/exportar" class="btn-contorno whitespace-nowrap">
@@ -88,7 +88,36 @@ const formatarData = (data) => new Date(data).toLocaleDateString('pt-BR', {
             </button>
         </div>
 
-        <div class="card mt-4 overflow-hidden">
+        <!-- Lista em cards (mobile) -->
+        <div class="card mt-4 divide-y divide-neutral-100 md:hidden">
+            <div v-for="orcamento in orcamentos.data" :key="orcamento.id" class="px-4 py-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="truncate font-medium text-neutral-800">{{ orcamento.nome }}</p>
+                        <p class="mt-0.5 text-xs text-neutral-400">{{ formatarData(orcamento.created_at) }}</p>
+                    </div>
+                    <span
+                        class="badge shrink-0"
+                        :class="coresStatus[orcamento.status] ?? 'bg-neutral-100 text-neutral-500'"
+                    >
+                        {{ statusOpcoes[orcamento.status] ?? orcamento.status }}
+                    </span>
+                </div>
+                <p class="mt-1.5 text-sm text-neutral-600">
+                    {{ orcamento.whatsapp }} · {{ orcamento.itens_count }} item(ns)
+                </p>
+                <div class="mt-3 flex items-center gap-2">
+                    <a :href="`/admin/orcamentos/${orcamento.id}`" class="btn-contorno flex-1 justify-center">
+                        <Eye :size="16" aria-hidden="true" />
+                        Ver detalhes
+                    </a>
+                    <ConfirmarBotao :texto="'Excluir orçamento?'" @confirmar="router.delete(`/admin/orcamentos/${orcamento.id}`)" />
+                </div>
+            </div>
+            <p v-if="!orcamentos.data.length" class="tabela-vazia">Nenhum orçamento encontrado.</p>
+        </div>
+
+        <div class="card mt-4 hidden overflow-x-auto md:block">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="tabela-cabecalho">
