@@ -1,140 +1,157 @@
 # Costurart
 
-Site institucional da **Costurart**, loja de cortinas, persianas e acessórios. O cliente navega pelos modelos e categorias e converte o interesse em contato via **WhatsApp**.
+Site institucional da **Costurart**, loja de cortinas, persianas e acessórios. O cliente navega pelo catálogo e converte o interesse em contato/orçamento via **WhatsApp** — sem carrinho ou checkout. Inclui **painel administrativo** para gerenciar catálogo, orçamentos e mensagens de contato.
 
 ## Stack
 
 - **Backend:** Laravel 13 (PHP 8.5)
-- **Frontend:** Inertia.js + Vue 3 + Tailwind CSS 4
+- **Frontend:** Inertia.js + Vue 3 (`<script setup>`) + Tailwind CSS 4
+- **SSR:** Inertia SSR via `resources/js/ssr.js` (Node, para SEO por página)
 - **Ícones:** lucide-vue-next
-- **Banco de dados:** MySQL via Laravel Sail (`compose.yaml`)
+- **Banco de dados:** MySQL 8.4 via Laravel Sail (`compose.yaml`)
+- **Anti-spam:** honeypot + Cloudflare Turnstile + rate limit
 - **Testes:** PHPUnit 12
 
 ## Estrutura do frontend
 
 ```
 resources/js/
-├── app.js                  # bootstrap do Inertia
+├── app.js                  # bootstrap do Inertia (client)
+├── ssr.js                  # entry SSR (vite build --ssr)
 ├── composables/
-│   └── useContact.js       # acesso aos dados de contato/WhatsApp compartilhados
+│   └── useContact.js       # dados de contato/WhatsApp compartilhados
 ├── Layouts/
-│   ├── SiteLayout.vue      # header (menu desktop/mobile) + footer
-│   └── SiteFooter.vue
+│   ├── SiteLayout.vue      # site: header + footer
+│   ├── SiteFooter.vue
+│   └── AdminLayout.vue     # admin: sidebar (drawer no mobile) + toasts
 ├── Components/             # seções e componentes reutilizáveis
-│   ├── HeroBanner.vue
-│   ├── ProductCategorySection.vue
-│   ├── ModelsGallery.vue
-│   ├── ModelsDescription.vue      # vitrine interativa de modelos (abas + carrossel)
-│   ├── CortinasDescription.vue    # dados dos modelos de cortinas
-│   ├── PersianasDescription.vue   # dados dos modelos de persianas
-│   ├── AcessoriosDescription.vue  # grade de acessórios + modal → WhatsApp
-│   └── BaseButton.vue, ImageCarousel.vue, IconCard.vue, ...
 └── Pages/
-    ├── Home.vue            # landing page
-    ├── Produtos/Index.vue  # visão geral das 3 categorias
-    ├── Cortinas.vue        # página dedicada
-    ├── Persianas.vue       # página dedicada
-    └── Acessorios.vue      # página dedicada
+    ├── Home.vue, Produtos/Index.vue, Galeria.vue, Contato.vue,
+    │   PoliticaPrivacidade.vue, Errors/NotFound.vue
+    └── Admin/              # Login, dashboard, Produtos, Cadastros,
+                            # Orcamentos, Mensagens
 ```
 
-## Rotas
+## Catálogo dinâmico
 
-| Rota          | Página                | Nome        |
-| ------------- | --------------------- | ----------- |
-| `/`           | `Home`                | `home`      |
-| `/produtos`   | `Produtos/Index`      | `produtos`  |
-| `/cortinas`   | `Cortinas`            | `cortinas`  |
-| `/persianas`  | `Persianas`           | `persianas` |
-| `/acessorios` | `Acessorios`          | `acessorios`|
+Produtos, categorias, tecidos, cores e ambientes vêm do **banco de dados** (`app/Services/Catalogo.php` + props Inertia), não mais de arrays estáticos. O seeder `CatalogoSeeder` popula o catálogo real da loja — incluindo o mapa tecido→cores em `vincularTecidoCores()`.
 
-## Contato e WhatsApp
+Imagens de produto ficam em `produto_imagens`; caminhos quebrados são filtrados e produtos sem foto usam `public/images/placeholder.png`.
 
-Os dados de contato **não ficam hardcoded** no frontend. Eles são configurados via `.env`:
+## Rotas públicas
+
+| Rota                      | Página                  | Nome          |
+| ------------------------- | ----------------------- | ------------- |
+| `/`                       | `Home`                  | `home`        |
+| `/produtos`               | `Produtos/Index`        | `produtos`    |
+| `/galeria`                | `Galeria`               | `galeria`     |
+| `/contato`                | `Contato`               | `contato`     |
+| `/politica-de-privacidade`| `PoliticaPrivacidade`   | `privacidade` |
+
+Também existem `POST /contato` e `POST /orcamento` (formulários com honeypot + Turnstile + `throttle:5,1`), `robots.txt`, `sitemap.xml` e um fallback 404 (`Errors/NotFound`).
+
+## Painel admin (`/admin`)
+
+Login em `/admin/login`. Funcionalidades:
+
+- **Dashboard** — resumo (produtos, orçamentos por status, mensagens), alerta de pendências, últimos registros
+- **Produtos** — CRUD completo com upload de imagens, tecidos, destaques, ambientes e detalhes
+- **Cadastros** — CRUD de categorias, tecidos, cores e ambientes
+- **Orçamentos** — listagem com filtro/busca, detalhe com itens, troca de status, exportação CSV
+- **Mensagens** — listagem expansível, marcação de lida, exclusão
+- Layout responsivo (sidebar vira drawer no mobile) e com resumo rápido de pendências no header
+
+## Contato, WhatsApp e formulários
+
+Dados de contato **nunca hardcoded** — `.env` → `config/services.php` → prop `contact` do Inertia:
 
 ```env
-WHATSAPP_NUMBER=5511999999999   # só números, com DDI+DDD
-CONTACT_PHONE="(11) 99999-9999"
-CONTACT_EMAIL="contato@costurart.com.br"
-CONTACT_ADDRESS="Endereço da loja"
+WHATSAPP_NUMBER=5547999258495        # só números, com DDI+DDD
+CONTACT_PHONE="(47) 99925-8495"
+CONTACT_EMAIL="contato@loja.com"
+CONTACT_ADDRESS="Rua ..., Cidade - UF"
+CONTACT_HOURS="Seg–Sex: 08:30–20:00|Sáb: 09:00–17:00"   # separado por |
+CONTACT_INSTAGRAM="https://..."
+CONTACT_FACEBOOK="https://..."
+CONTACT_MAPS="https://..."
+TURNSTILE_SITE_KEY=...               # Cloudflare Turnstile
+TURNSTILE_SECRET_KEY=...
 ```
 
-O backend (`config/services.php`) expõe esses valores e o middleware `HandleInertiaRequests` compartilha a prop `contact` com todas as páginas:
+No frontend: `useContact()` → `{ contact, whatsappUrl(message?) }`.
 
-```php
-'contact' => [
-    'whatsapp' => 'https://wa.me/5511999999999', // null se não configurado
-    'phone'    => '(11) 99999-9999',
-    'email'    => 'contato@costurart.com.br',
-    'address'  => 'Endereço da loja',
-]
-```
+Formulários salvam em `mensagens_contato`/`orcamentos` (+`orcamento_itens`) antes de abrir o WhatsApp, disparam notificação por e-mail (`LEAD_NOTIFICATION_EMAIL`, fallback pro e-mail do admin) e o orçamento tem **rascunho em localStorage** (limpo após envio).
 
-No frontend, use o composable `useContact()`:
+## SEO e SSR
 
-```js
-import { useContact } from '../composables/useContact.js';
-
-const { contact, whatsappUrl } = useContact();
-// whatsappUrl()           -> 'https://wa.me/...' (ou null)
-// whatsappUrl('Olá!')     -> URL já com ?text= codificado
-```
+- `SeoHead.vue` por página (title/description/OG/canonical) renderizado via **Inertia SSR** — previews de link funcionam no WhatsApp/Facebook
+- JSON-LD da loja no `app.blade.php` (só na home); `robots.txt` e `sitemap.xml` dinâmicos; admin com `noindex`
+- Favicon PNG + apple-touch-icon gerados com a fonte Pacifico
 
 ## Como rodar
 
-O projeto roda com **Laravel Sail** (Docker): PHP 8.5 + MySQL 8.4, com as portas `80` (app) e `5173` (Vite) expostas.
+Laravel Sail (Docker): PHP 8.5 + MySQL 8.4, portas `80` (app) e `5173` (Vite).
 
 ```bash
-# Subir os containers (app + mysql)
+# Subir containers (app + mysql)
 ./vendor/bin/sail up -d
 
 # Preparar o banco (primeira vez)
-./vendor/bin/sail artisan migrate
+./vendor/bin/sail artisan migrate --seed
 
-# Frontend em modo dev (rode no host, fora do container)
+# Frontend dev no host (Node não está no container)
 npm run dev
+
+# SSR (opcional localmente; obrigatório pra SEO em produção)
+npm run ssr
 ```
 
-Acesse `http://localhost` — o Vite faz hot reload via `http://localhost:5173`.
+Acesse `http://localhost`. **Atenção:** o bundle SSR não tem hot reload — após mexer em `Pages/`, rode `npm run build` e reinicie `npm run ssr`.
 
 ### Comandos úteis
 
-Todo comando artisan/composer/pint/teste roda **dentro do container** via `sail`:
+PHP/artisan/composer/pint/testes **dentro do container**:
 
 ```bash
 ./vendor/bin/sail artisan route:list
 ./vendor/bin/sail artisan test
-./vendor/bin/sail pint            # formatar PHP
+./vendor/bin/sail pint
 ./vendor/bin/sail composer require pacote
-./vendor/bin/sail down            # parar os containers
-./vendor/bin/sail logs            # logs
+./vendor/bin/sail down
 ```
 
-Comandos de frontend (`npm`/`vite`) rodam **no host**, pois o Node não está na imagem do Sail:
+Node **no host**:
 
 ```bash
-npm run dev      # servidor Vite com HMR
-npm run build    # build de produção em public/build
+npm run dev       # Vite com HMR
+npm run build     # build client + SSR (bootstrap/ssr/ssr.js)
+npm run ssr       # servidor SSR na porta 13714
 ```
 
-### Variáveis relevantes do `.env`
+Factories existem para todos os models (`database/factories/`) — ex.: `Produto::factory()->has(ProdutoImagem::factory())`.
+
+## Variáveis relevantes do `.env`
 
 ```env
-APP_PORT=80            # porta HTTP do app
-VITE_PORT=5173         # porta do Vite
-FORWARD_DB_PORT=3306   # porta do MySQL exposta no host
-WHATSAPP_NUMBER=...    # ver seção "Contato e WhatsApp"
+APP_PORT=80
+VITE_PORT=5173
+FORWARD_DB_PORT=3306
+INERTIA_SSR_ENABLED=true
+INERTIA_SSR_URL=http://host.docker.internal:13714   # container → host
+# contato/WhatsApp/Turnstile: ver seções acima
 ```
 
 ## Convenções
 
-- Componentes Vue em `<script setup>`, estilo Tailwind utilitário
-- Cores do tema definidas em `resources/css/app.css` (`primary`, `success`, `danger`, etc.)
-- Navegação entre páginas sempre via `<Link>` do Inertia; links externos abrem com `target="_blank" rel="noopener noreferrer"`
-- Âncoras da home (`#cortinas`, `#persianas`, `#modelos`, `#sobre`) são referenciadas como `/#ancora`
+- Vue `<script setup>` + Tailwind; cores do tema em `resources/css/app.css` (`primary`, `success`, etc.) — reutilize as classes de UI (`card`, `input`, `btn-primario`, `chip`, `badge`, `nav-link`...) antes de criar novas
+- Navegação interna sempre via `<Link>` do Inertia; externos com `target="_blank" rel="noopener noreferrer"`
+- Contato/WhatsApp via `useContact()` — nunca hardcoded
+- Uploads de admin no disco `public` (`/storage/...`); imagens estáticas em `public/images/`
+- Âncoras da home (`#cortinas`, `#persianas`, `#modelos`, `#sobre`) referenciadas como `/#ancora`
+- Commits em pt-BR, mensagem curta focada no "porquê"
 
 ## Pendências conhecidas
 
-- Conteúdo (modelos, imagens, textos) ainda estático nos componentes — candidato a migrar para banco de dados
-- Algumas imagens de persianas referenciadas em `PersianasDescription.vue` ainda não existem em `public/images/modelos/`
-- Sem formulário de orçamento — conversão hoje é 100% via WhatsApp
-- Sem SEO por página (title/meta) e sem painel administrativo
+- **Produção**: SMTP real + `queue:work` (e-mail de leads hoje vai pro `log`), chaves reais do Turnstile, `npm run ssr` como serviço permanente, HTTPS
+- **Congelado**: notificação por WhatsApp; fotos reais das persianas (placeholder cobre)
+- Ideia futura: página individual de produto (`/produtos/{slug}`) para SEO
