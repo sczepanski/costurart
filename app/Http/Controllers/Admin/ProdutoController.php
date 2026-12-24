@@ -113,7 +113,7 @@ class ProdutoController extends Controller
 
         $this->sincronizarRelacoes($produto, $request);
 
-        return back()->with('sucesso', 'Produto atualizado.');
+        return redirect()->route('admin.produtos.index')->with('sucesso', 'Produto atualizado.');
     }
 
     public function destroy(Produto $produto): RedirectResponse
