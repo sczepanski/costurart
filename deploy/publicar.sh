@@ -22,7 +22,7 @@ SSH_USER="${SSH_USER:-}"
 SSH_HOST="${SSH_HOST:-}"
 SSH_PORT="${SSH_PORT:-65002}"
 REMOTE_DIR="${REMOTE_DIR:-domains/costurart.com.br}"
-APP_DIR="$REMOTE_DIR/costurart"
+APP_DIR="costurart"
 
 if [ -z "$SSH_USER" ] || [ -z "$SSH_HOST" ]; then
     echo "Configure SSH_USER e SSH_HOST em deploy/.env (veja deploy/.env.example)"
