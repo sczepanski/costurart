@@ -283,6 +283,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     if (widgetTurnstile !== null && window.turnstile) {
         window.turnstile.remove(widgetTurnstile);
+        widgetTurnstile = null;
     }
     document.removeEventListener('visibilitychange', aoMudarVisibilidade);
     window.removeEventListener('focus', aoMudarVisibilidade);
@@ -330,7 +331,11 @@ const renderTurnstile = () => {
 };
 
 const carregarTurnstile = () => {
-    if (!props.turnstileSiteKey || window.turnstile) return;
+    if (!props.turnstileSiteKey) return;
+    if (window.turnstile) {
+        nextTick(renderTurnstile);
+        return;
+    }
     const script = document.createElement('script');
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     script.async = true;
