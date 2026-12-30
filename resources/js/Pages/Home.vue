@@ -83,7 +83,7 @@ const secoes = [
 
     <AboutSection
         title="Do primeiro contato à instalação, com carinho"
-        description="Cada projeto é feito sob medida, com atendimento próximo e atenção a cada detalhe, para o resultado ser exatamente o que você imaginou."
+        description="Há mais de 15 anos, atuamos no setor de cortinas e persianas sob medida, com muito amor, dedicação e atenção aos detalhes — para tornar o seu lar mais aconchegante, funcional e especial."
         image="/images/imagem_loja.png"
         image-alt="Ambiente decorado com cortinas da loja"
     />

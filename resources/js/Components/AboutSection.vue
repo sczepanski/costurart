@@ -27,17 +27,17 @@ defineProps({
             {
                 title: 'Nossa história',
                 description:
-                    'Conte aqui como a empresa surgiu e o que inspira o trabalho da equipe.',
+                    'Nossa jornada começou com o compromisso de tornar o seu lar mais aconchegante, funcional e especial. Ao longo de mais de 15 anos de dedicação e inovação, nos tornamos referência em cortinas e persianas sob medida, unindo matérias-primas de qualidade e mão de obra especializada.',
             },
             {
-                title: 'Nosso compromisso',
+                title: 'Sob medida para você',
                 description:
-                    'Explique como a empresa trabalha para entregar qualidade e atenção em cada projeto.',
+                    'Entendemos que cada cliente é único, assim como suas necessidades de decoração. Nossa coleção inclui uma ampla variedade de tecidos, estilos e cores para atender a todos os gostos e orçamentos, com peças feitas sob medida para o seu estilo e espaço — mais duráveis e com aparência preservada por mais tempo do que cortinas prontas.',
             },
             {
                 title: 'Atendimento personalizado',
                 description:
-                    'Apresente como vocês ajudam cada cliente a encontrar a solução ideal para seu ambiente.',
+                    'Nossa equipe de profissionais qualificados está pronta para orientar você em cada etapa, desde a seleção do produto até a instalação. Estamos comprometidos com a sua satisfação: nossos produtos são feitos para durar.',
             },
         ],
     },
