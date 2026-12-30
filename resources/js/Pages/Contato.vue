@@ -324,6 +324,7 @@ const renderTurnstile = () => {
     if (!props.turnstileSiteKey || !window.turnstile || !elTurnstile.value) return;
     widgetTurnstile = window.turnstile.render(elTurnstile.value, {
         sitekey: props.turnstileSiteKey,
+        appearance: 'interaction-only',
         callback: (token) => { turnstileToken.value = token; },
         'expired-callback': () => { turnstileToken.value = ''; },
         'error-callback': () => { turnstileToken.value = ''; },
