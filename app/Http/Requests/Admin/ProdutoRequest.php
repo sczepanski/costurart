@@ -37,7 +37,7 @@ class ProdutoRequest extends FormRequest
             'tecidos.*' => ['exists:tecidos,id'],
             'imagens' => ['array'],
             'imagens.*.caminho' => ['nullable', 'string', 'max:500'],
-            'imagens.*.arquivo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'imagens.*.arquivo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:8192'],
             'imagens.*.alt' => ['nullable', 'string', 'max:255'],
             'imagens.*.ordem' => ['nullable', 'integer', 'min:0'],
             'destaques' => ['array'],

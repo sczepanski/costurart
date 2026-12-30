@@ -185,7 +185,7 @@ const submit = () => {
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-semibold text-neutral-800">Imagens</h2>
-                        <p class="mt-1 text-xs text-neutral-400">Envie o arquivo ou informe o caminho público (ex.: /images/modelos/prega.jpg)</p>
+                        <p class="mt-1 text-xs text-neutral-400">Envie o arquivo (convertido para WebP automaticamente) ou informe o caminho público (ex.: /images/modelos/prega.jpg)</p>
                     </div>
                     <button type="button" class="btn-adicionar" @click="adicionar('imagens', ['caminho', 'alt', 'ordem', 'arquivo', 'preview'])">
                         <Plus :size="15" aria-hidden="true" /> Adicionar
@@ -207,7 +207,7 @@ const submit = () => {
                             class="col-start-3 row-start-1 flex cursor-pointer items-center justify-center rounded-lg border border-neutral-300 p-2 text-neutral-500 transition-colors hover:border-primary-400 hover:text-primary-600 sm:col-start-auto sm:row-start-auto"
                             :title="img.arquivo ? img.arquivo.name : 'Enviar imagem'"
                         >
-                            <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="selecionarImagem(i, $event)">
+                            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" @change="selecionarImagem(i, $event)">
                             <Upload :size="16" aria-hidden="true" />
                         </label>
                         <div class="col-start-4 row-start-1 sm:col-start-auto sm:row-start-auto">

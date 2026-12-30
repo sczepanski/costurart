@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\ProdutoRequest;
 use App\Models\Categoria;
 use App\Models\Produto;
 use App\Models\Tecido;
+use App\Services\ImagemUpload;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -15,6 +16,8 @@ use Inertia\Response;
 
 class ProdutoController extends Controller
 {
+    public function __construct(private readonly ImagemUpload $imagens) {}
+
     private const ICONES = [
         'Sofa', 'Bed', 'ShowerHead', 'Briefcase', 'Baby', 'Trees',
         'Sparkles', 'Shield', 'Sun', 'Moon', 'Layers', 'Crown',
@@ -144,7 +147,7 @@ class ProdutoController extends Controller
                 unset($item['arquivo'], $item['preview']);
 
                 if ($relacao === 'imagens' && ($arquivo = $request->file("imagens.{$i}.arquivo"))) {
-                    $item['caminho'] = $arquivo->store('produtos', 'public');
+                    $item['caminho'] = $this->imagens->storeWebp($arquivo, 'produtos');
                 }
 
                 $atributos = array_filter($item, fn ($v) => $v !== null && $v !== '');
